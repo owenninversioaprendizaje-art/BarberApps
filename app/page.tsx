@@ -410,6 +410,8 @@ function HomeSession({ resetSession }: { resetSession: () => void }) {
   const [services, setServices] = useState<Service[]>([]),
     [barbers, setBarbers] = useState<Barber[]>([]),
     [loading, setLoading] = useState(true);
+  const [catalogError, setCatalogError] = useState(false);
+  const [catalogAttempt, setCatalogAttempt] = useState(0);
   const [serviceId, setServiceId] = useState(""),
     [barberId, setBarberId] = useState(""),
     [date, setDate] = useState(today()),
@@ -665,16 +667,21 @@ function HomeSession({ resetSession }: { resetSession: () => void }) {
     [dailyReport],
   );
   useEffect(() => {
+    const controller = new AbortController();
+    const options = { signal: controller.signal };
+    setLoading(true);
+    setCatalogError(false);
     Promise.all([
       api(
-        "/rest/v1/services?select=id,name,description,duration_minutes,price&active=eq.true&order=sort_order",
+        "/rest/v1/services?select=id,name,description,duration_minutes,price&active=eq.true&order=sort_order", options,
       ),
       api(
-        "/rest/v1/barbers?select=id,name,color&active=eq.true&order=sort_order",
+        "/rest/v1/barbers?select=id,name,color&active=eq.true&order=sort_order", options,
       ),
-      api("/rest/v1/rpc/get_public_shop_settings", { method: "POST" }),
+      api("/rest/v1/rpc/get_public_shop_settings", { ...options, method: "POST" }),
     ])
       .then(([s, b, publicSettings]) => {
+        if (controller.signal.aborted) return;
         setServices(s);
         setBarbers(b);
         if (publicSettings?.[0])
@@ -683,9 +690,10 @@ function HomeSession({ resetSession }: { resetSession: () => void }) {
             ...publicSettings[0],
           }));
       })
-      .catch((e) => toast.error(e.message))
-      .finally(() => setLoading(false));
-  }, []);
+      .catch(() => { if (!controller.signal.aborted) setCatalogError(true); })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    return () => controller.abort();
+  }, [catalogAttempt]);
   useEffect(() => {
     document.documentElement.style.setProperty(
       "--primary",
@@ -751,7 +759,6 @@ function HomeSession({ resetSession }: { resetSession: () => void }) {
         }),
       });
       setConfirmation(result?.[0]?.confirmation_token || "confirmada");
-      setAvailabilityRefresh((value) => value + 1);
       toast.success("Tu cita quedó reservada");
     } catch (e) {
       setAvailabilityRefresh((value) => value + 1);
@@ -2108,6 +2115,7 @@ function HomeSession({ resetSession }: { resetSession: () => void }) {
                   <Button
                     onClick={() => {
                       setConfirmation(null);
+                      setAvailabilityRefresh((value) => value + 1);
                       setTime("");
                       setName("");
                       setPhone("");
@@ -2129,17 +2137,23 @@ function HomeSession({ resetSession }: { resetSession: () => void }) {
                   </CardHeader>
                   <CardContent className="service-grid">
                     {loading ? (
-                      <p>Cargando servicios…</p>
+                      <p role="status" className="catalog-state">Cargando servicios…</p>
+                    ) : catalogError ? (
+                      <div role="alert" className="catalog-state"><span>No pudimos cargar los servicios y barberos.</span><Button type="button" variant="outline" onClick={() => setCatalogAttempt((value) => value + 1)}>Volver a cargar</Button></div>
+                    ) : !services.length || !barbers.length ? (
+                      <p className="catalog-state" role="status">Las reservas en línea están cerradas por el momento.</p>
                     ) : (
                       services.map((s) => (
                         <button
                           type="button"
                           key={s.id}
+                          aria-pressed={serviceId === s.id}
                           className={`service-option ${serviceId === s.id ? "selected" : ""}`}
                           onClick={() => setServiceId(s.id)}
                         >
                           <span>
                             <strong>{s.name}</strong>
+                            {s.description && <small className="service-description">{s.description}</small>}
                             <small>{s.duration_minutes} min</small>
                           </span>
                           <b>{money(Number(s.price))}</b>
@@ -2155,9 +2169,9 @@ function HomeSession({ resetSession }: { resetSession: () => void }) {
                   </CardHeader>
                   <CardContent className="field-stack">
                     <div>
-                      <Label>Barbero</Label>
+                      <Label htmlFor="booking-barber">Barbero</Label>
                       <Select value={barberId} onValueChange={setBarberId}>
-                        <SelectTrigger className="w-full">
+                        <SelectTrigger id="booking-barber" className="w-full">
                           <SelectValue placeholder="Selecciona un barbero" />
                         </SelectTrigger>
                         <SelectContent>
@@ -2215,6 +2229,7 @@ function HomeSession({ resetSession }: { resetSession: () => void }) {
                           <button
                             type="button"
                             key={slot}
+                            aria-pressed={time === slot}
                             className={time === slot ? "selected" : ""}
                             onClick={() => setTime(slot)}
                           >
@@ -2245,7 +2260,7 @@ function HomeSession({ resetSession }: { resetSession: () => void }) {
                     <div>
                       <Label htmlFor="name">Nombre completo</Label>
                       <Input
-                        id="name"
+                        id="name" autoComplete="name"
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         placeholder="Ej. Juan Pérez"
@@ -2256,7 +2271,7 @@ function HomeSession({ resetSession }: { resetSession: () => void }) {
                     <div>
                       <Label htmlFor="phone">WhatsApp</Label>
                       <Input
-                        id="phone"
+                        id="phone" autoComplete="tel"
                         type="tel"
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}

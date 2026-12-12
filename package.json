@@ -10,7 +10,7 @@
     "dev": "WRANGLER_LOG_PATH=.wrangler/wrangler.log vite",
     "build": "bash scripts/build-verified.sh",
     "start": "WRANGLER_LOG_PATH=.wrangler/wrangler.log vinext start",
-    "build:hostinger": "next build --webpack",
+    "build:hostinger": "next build --webpack && node scripts/package-hostinger.mjs",
     "start:hostinger": "HOSTNAME=0.0.0.0 node .next/standalone/server.js",
     "test": "npm run build && node --test tests/*.test.mjs",
     "lint": "bash scripts/sites-env.sh -- eslint . --ignore-pattern dist --ignore-pattern .next",

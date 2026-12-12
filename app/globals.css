@@ -1434,3 +1434,24 @@ input, textarea, [data-slot="select-trigger"] { min-width: 0; max-width: 100%; }
   .booking-step-header { grid-template-columns: 36px minmax(0, 1fr); }
   .step { width: 36px; height: 36px; }
 }
+
+.catalog-state {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid #ded7c9;
+  border-radius: 12px;
+  background: #f8f6f0;
+  color: #493e2b;
+}
+.service-option .service-description { font-size: 14px; line-height: 1.45; color: #584f42; }
+.service-option.selected { box-shadow: inset 4px 0 0 currentColor; }
+.service-option:focus-visible, .time-grid button:focus-visible {
+  outline: 3px solid #795b20;
+  outline-offset: 3px;
+}
+.service-option.selected .service-description { color: #eee7d9; }
