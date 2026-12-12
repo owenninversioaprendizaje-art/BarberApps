@@ -1,0 +1,488 @@
+{
+  "policies": [
+    {
+      "table": "admin_profiles",
+      "name": "profiles_admin_write",
+      "command": "ALL",
+      "roles": [
+        "authenticated"
+      ],
+      "using": "is_admin()",
+      "check": "is_admin()"
+    },
+    {
+      "table": "admin_profiles",
+      "name": "profiles_self_read",
+      "command": "SELECT",
+      "roles": [
+        "authenticated"
+      ],
+      "using": "((id = ( SELECT auth.uid() AS uid)) OR is_admin())",
+      "check": null
+    },
+    {
+      "table": "audit_logs",
+      "name": "audit_admin_read",
+      "command": "SELECT",
+      "roles": [
+        "authenticated"
+      ],
+      "using": "is_admin()",
+      "check": null
+    },
+    {
+      "table": "audit_logs",
+      "name": "central_admin_fence_v1",
+      "command": "ALL",
+      "roles": [
+        "public"
+      ],
+      "using": "is_admin()",
+      "check": "is_admin()"
+    },
+    {
+      "table": "barber_commission_settings",
+      "name": "commission_admin_all",
+      "command": "ALL",
+      "roles": [
+        "authenticated"
+      ],
+      "using": "is_admin()",
+      "check": "is_admin()"
+    },
+    {
+      "table": "barbers",
+      "name": "barbers_admin_write",
+      "command": "ALL",
+      "roles": [
+        "authenticated"
+      ],
+      "using": "is_admin()",
+      "check": "is_admin()"
+    },
+    {
+      "table": "barbers",
+      "name": "barbers_anon_read",
+      "command": "SELECT",
+      "roles": [
+        "anon"
+      ],
+      "using": "active",
+      "check": null
+    },
+    {
+      "table": "barbers",
+      "name": "barbers_staff_read",
+      "command": "SELECT",
+      "roles": [
+        "authenticated"
+      ],
+      "using": "(active OR is_staff())",
+      "check": null
+    },
+    {
+      "table": "bookings",
+      "name": "bookings_staff_all",
+      "command": "ALL",
+      "roles": [
+        "authenticated"
+      ],
+      "using": "is_staff()",
+      "check": "is_staff()"
+    },
+    {
+      "table": "bookings",
+      "name": "central_admin_fence_v1",
+      "command": "ALL",
+      "roles": [
+        "public"
+      ],
+      "using": "is_admin()",
+      "check": "is_admin()"
+    },
+    {
+      "table": "business_hours",
+      "name": "business_hours_admin_write",
+      "command": "ALL",
+      "roles": [
+        "authenticated"
+      ],
+      "using": "is_admin()",
+      "check": "is_admin()"
+    },
+    {
+      "table": "business_hours",
+      "name": "business_hours_public_read",
+      "command": "SELECT",
+      "roles": [
+        "anon",
+        "authenticated"
+      ],
+      "using": "true",
+      "check": null
+    },
+    {
+      "table": "clients",
+      "name": "central_admin_fence_v1",
+      "command": "ALL",
+      "roles": [
+        "public"
+      ],
+      "using": "is_admin()",
+      "check": "is_admin()"
+    },
+    {
+      "table": "clients",
+      "name": "clients_staff_all",
+      "command": "ALL",
+      "roles": [
+        "authenticated"
+      ],
+      "using": "is_staff()",
+      "check": "is_staff()"
+    },
+    {
+      "table": "closures",
+      "name": "central_admin_fence_v1",
+      "command": "ALL",
+      "roles": [
+        "public"
+      ],
+      "using": "is_admin()",
+      "check": "is_admin()"
+    },
+    {
+      "table": "closures",
+      "name": "closures_staff_all",
+      "command": "ALL",
+      "roles": [
+        "authenticated"
+      ],
+      "using": "is_staff()",
+      "check": "is_admin()"
+    },
+    {
+      "table": "products",
+      "name": "central_admin_fence_v1",
+      "command": "ALL",
+      "roles": [
+        "public"
+      ],
+      "using": "is_admin()",
+      "check": "is_admin()"
+    },
+    {
+      "table": "products",
+      "name": "products_staff_all",
+      "command": "ALL",
+      "roles": [
+        "authenticated"
+      ],
+      "using": "is_staff()",
+      "check": "is_staff()"
+    },
+    {
+      "table": "reminders",
+      "name": "central_admin_fence_v1",
+      "command": "ALL",
+      "roles": [
+        "public"
+      ],
+      "using": "is_admin()",
+      "check": "is_admin()"
+    },
+    {
+      "table": "reminders",
+      "name": "reminders_staff_all",
+      "command": "ALL",
+      "roles": [
+        "authenticated"
+      ],
+      "using": "is_staff()",
+      "check": "is_staff()"
+    },
+    {
+      "table": "sales",
+      "name": "central_admin_fence_v1",
+      "command": "ALL",
+      "roles": [
+        "public"
+      ],
+      "using": "is_admin()",
+      "check": "is_admin()"
+    },
+    {
+      "table": "sales",
+      "name": "sales_staff_all",
+      "command": "ALL",
+      "roles": [
+        "authenticated"
+      ],
+      "using": "is_staff()",
+      "check": "is_staff()"
+    },
+    {
+      "table": "services",
+      "name": "services_admin_write",
+      "command": "ALL",
+      "roles": [
+        "authenticated"
+      ],
+      "using": "is_admin()",
+      "check": "is_admin()"
+    },
+    {
+      "table": "services",
+      "name": "services_anon_read",
+      "command": "SELECT",
+      "roles": [
+        "anon"
+      ],
+      "using": "active",
+      "check": null
+    },
+    {
+      "table": "services",
+      "name": "services_staff_read",
+      "command": "SELECT",
+      "roles": [
+        "authenticated"
+      ],
+      "using": "(active OR is_staff())",
+      "check": null
+    },
+    {
+      "table": "settings",
+      "name": "central_admin_fence_v1",
+      "command": "ALL",
+      "roles": [
+        "public"
+      ],
+      "using": "is_admin()",
+      "check": "is_admin()"
+    },
+    {
+      "table": "settings",
+      "name": "settings_staff_all",
+      "command": "ALL",
+      "roles": [
+        "authenticated"
+      ],
+      "using": "is_staff()",
+      "check": "is_admin()"
+    },
+    {
+      "table": "unavailability",
+      "name": "central_admin_fence_v1",
+      "command": "ALL",
+      "roles": [
+        "public"
+      ],
+      "using": "is_admin()",
+      "check": "is_admin()"
+    },
+    {
+      "table": "unavailability",
+      "name": "unavailability_public_read",
+      "command": "SELECT",
+      "roles": [
+        "anon",
+        "authenticated"
+      ],
+      "using": "true",
+      "check": null
+    },
+    {
+      "table": "unavailability",
+      "name": "unavailability_staff_write",
+      "command": "ALL",
+      "roles": [
+        "authenticated"
+      ],
+      "using": "is_staff()",
+      "check": "is_staff()"
+    }
+  ],
+  "indexes": [
+    {
+      "table": "admin_profiles",
+      "name": "admin_profiles_barber_id_idx",
+      "definition": "CREATE INDEX admin_profiles_barber_id_idx ON public.admin_profiles USING btree (barber_id)"
+    },
+    {
+      "table": "admin_profiles",
+      "name": "admin_profiles_pkey",
+      "definition": "CREATE UNIQUE INDEX admin_profiles_pkey ON public.admin_profiles USING btree (id)"
+    },
+    {
+      "table": "audit_logs",
+      "name": "audit_logs_actor_id_idx",
+      "definition": "CREATE INDEX audit_logs_actor_id_idx ON public.audit_logs USING btree (actor_id)"
+    },
+    {
+      "table": "audit_logs",
+      "name": "audit_logs_created_at_idx",
+      "definition": "CREATE INDEX audit_logs_created_at_idx ON public.audit_logs USING btree (created_at DESC)"
+    },
+    {
+      "table": "audit_logs",
+      "name": "audit_logs_pkey",
+      "definition": "CREATE UNIQUE INDEX audit_logs_pkey ON public.audit_logs USING btree (id)"
+    },
+    {
+      "table": "barber_commission_settings",
+      "name": "barber_commission_settings_pkey",
+      "definition": "CREATE UNIQUE INDEX barber_commission_settings_pkey ON public.barber_commission_settings USING btree (barber_id)"
+    },
+    {
+      "table": "barber_commission_settings",
+      "name": "barber_commission_settings_updated_by_idx",
+      "definition": "CREATE INDEX barber_commission_settings_updated_by_idx ON public.barber_commission_settings USING btree (updated_by)"
+    },
+    {
+      "table": "barbers",
+      "name": "barbers_pkey",
+      "definition": "CREATE UNIQUE INDEX barbers_pkey ON public.barbers USING btree (id)"
+    },
+    {
+      "table": "bookings",
+      "name": "bookings_barber_schedule_idx",
+      "definition": "CREATE INDEX bookings_barber_schedule_idx ON public.bookings USING btree (barber_id, booking_date, start_time, end_time)"
+    },
+    {
+      "table": "bookings",
+      "name": "bookings_client_idx",
+      "definition": "CREATE INDEX bookings_client_idx ON public.bookings USING btree (client_id, booking_date DESC)"
+    },
+    {
+      "table": "bookings",
+      "name": "bookings_confirmation_token_key",
+      "definition": "CREATE UNIQUE INDEX bookings_confirmation_token_key ON public.bookings USING btree (confirmation_token)"
+    },
+    {
+      "table": "bookings",
+      "name": "bookings_pkey",
+      "definition": "CREATE UNIQUE INDEX bookings_pkey ON public.bookings USING btree (id)"
+    },
+    {
+      "table": "bookings",
+      "name": "bookings_service_id_idx",
+      "definition": "CREATE INDEX bookings_service_id_idx ON public.bookings USING btree (service_id)"
+    },
+    {
+      "table": "bookings",
+      "name": "bookings_status_date_idx",
+      "definition": "CREATE INDEX bookings_status_date_idx ON public.bookings USING btree (status, booking_date)"
+    },
+    {
+      "table": "business_hours",
+      "name": "business_hours_pkey",
+      "definition": "CREATE UNIQUE INDEX business_hours_pkey ON public.business_hours USING btree (day_of_week)"
+    },
+    {
+      "table": "clients",
+      "name": "clients_phone_key",
+      "definition": "CREATE UNIQUE INDEX clients_phone_key ON public.clients USING btree (phone)"
+    },
+    {
+      "table": "clients",
+      "name": "clients_pkey",
+      "definition": "CREATE UNIQUE INDEX clients_pkey ON public.clients USING btree (id)"
+    },
+    {
+      "table": "closures",
+      "name": "closures_closed_by_idx",
+      "definition": "CREATE INDEX closures_closed_by_idx ON public.closures USING btree (closed_by)"
+    },
+    {
+      "table": "closures",
+      "name": "closures_closure_date_key",
+      "definition": "CREATE UNIQUE INDEX closures_closure_date_key ON public.closures USING btree (closure_date)"
+    },
+    {
+      "table": "closures",
+      "name": "closures_pkey",
+      "definition": "CREATE UNIQUE INDEX closures_pkey ON public.closures USING btree (id)"
+    },
+    {
+      "table": "products",
+      "name": "products_name_key",
+      "definition": "CREATE UNIQUE INDEX products_name_key ON public.products USING btree (name)"
+    },
+    {
+      "table": "products",
+      "name": "products_pkey",
+      "definition": "CREATE UNIQUE INDEX products_pkey ON public.products USING btree (id)"
+    },
+    {
+      "table": "reminders",
+      "name": "reminders_booking_id_idx",
+      "definition": "CREATE INDEX reminders_booking_id_idx ON public.reminders USING btree (booking_id)"
+    },
+    {
+      "table": "reminders",
+      "name": "reminders_pending_idx",
+      "definition": "CREATE INDEX reminders_pending_idx ON public.reminders USING btree (status, scheduled_at)"
+    },
+    {
+      "table": "reminders",
+      "name": "reminders_pkey",
+      "definition": "CREATE UNIQUE INDEX reminders_pkey ON public.reminders USING btree (id)"
+    },
+    {
+      "table": "sales",
+      "name": "sales_actor_request_unique",
+      "definition": "CREATE UNIQUE INDEX sales_actor_request_unique ON public.sales USING btree (created_by, request_id) WHERE (request_id IS NOT NULL)"
+    },
+    {
+      "table": "sales",
+      "name": "sales_barber_date_idx",
+      "definition": "CREATE INDEX sales_barber_date_idx ON public.sales USING btree (barber_id, sold_at DESC)"
+    },
+    {
+      "table": "sales",
+      "name": "sales_booking_id_idx",
+      "definition": "CREATE INDEX sales_booking_id_idx ON public.sales USING btree (booking_id)"
+    },
+    {
+      "table": "sales",
+      "name": "sales_pkey",
+      "definition": "CREATE UNIQUE INDEX sales_pkey ON public.sales USING btree (id)"
+    },
+    {
+      "table": "sales",
+      "name": "sales_product_id_idx",
+      "definition": "CREATE INDEX sales_product_id_idx ON public.sales USING btree (product_id)"
+    },
+    {
+      "table": "sales",
+      "name": "sales_sold_at_idx",
+      "definition": "CREATE INDEX sales_sold_at_idx ON public.sales USING btree (sold_at)"
+    },
+    {
+      "table": "services",
+      "name": "services_name_key",
+      "definition": "CREATE UNIQUE INDEX services_name_key ON public.services USING btree (name)"
+    },
+    {
+      "table": "services",
+      "name": "services_pkey",
+      "definition": "CREATE UNIQUE INDEX services_pkey ON public.services USING btree (id)"
+    },
+    {
+      "table": "settings",
+      "name": "settings_pkey",
+      "definition": "CREATE UNIQUE INDEX settings_pkey ON public.settings USING btree (id)"
+    },
+    {
+      "table": "unavailability",
+      "name": "unavailability_pkey",
+      "definition": "CREATE UNIQUE INDEX unavailability_pkey ON public.unavailability USING btree (id)"
+    },
+    {
+      "table": "unavailability",
+      "name": "unavailability_schedule_idx",
+      "definition": "CREATE INDEX unavailability_schedule_idx ON public.unavailability USING btree (barber_id, unavailable_date, start_time, end_time)"
+    }
+  ]
+}

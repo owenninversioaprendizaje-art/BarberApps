@@ -1,0 +1,352 @@
+{
+  "views": [
+    {
+      "name": "client_visit_summary",
+      "definition": " SELECT c.id,\n    c.name,\n    c.phone,\n    count(b.id) FILTER (WHERE b.status = 'atendido'::text)::integer AS total_visits,\n    count(b.id) FILTER (WHERE b.status = 'atendido'::text AND date_trunc('month'::text, b.booking_date::timestamp without time zone) = date_trunc('month'::text, CURRENT_DATE::timestamp without time zone))::integer AS visits_current_month,\n    max(b.booking_date) FILTER (WHERE b.status = 'atendido'::text) AS last_visit,\n    COALESCE(sum(b.amount_charged) FILTER (WHERE b.status = 'atendido'::text), 0::numeric)::numeric(12,2) AS lifetime_revenue\n   FROM clients c\n     LEFT JOIN bookings b ON b.client_id = c.id\n  GROUP BY c.id, c.name, c.phone;"
+    },
+    {
+      "name": "monthly_income_summary",
+      "definition": " SELECT date_trunc('month'::text, booking_date::timestamp without time zone)::date AS month,\n    count(*)::integer AS attended_services,\n    COALESCE(sum(service_price), 0::numeric)::numeric(12,2) AS gross_services,\n    COALESCE(sum(discount), 0::numeric)::numeric(12,2) AS discounts,\n    COALESCE(sum(amount_charged), 0::numeric)::numeric(12,2) AS net_services\n   FROM bookings\n  WHERE status = 'atendido'::text\n  GROUP BY (date_trunc('month'::text, booking_date::timestamp without time zone)::date);"
+    }
+  ],
+  "functions": [
+    {
+      "name": "assign_barber_user",
+      "arguments": "p_user_id uuid, p_barber_id uuid",
+      "returns": "void",
+      "language": "plpgsql",
+      "security_definer": true
+    },
+    {
+      "name": "cancel_staff_booking",
+      "arguments": "p_booking_id uuid, p_reason text",
+      "returns": "void",
+      "language": "plpgsql",
+      "security_definer": true
+    },
+    {
+      "name": "claim_first_owner",
+      "arguments": "p_full_name text",
+      "returns": "void",
+      "language": "plpgsql",
+      "security_definer": true
+    },
+    {
+      "name": "close_business_day",
+      "arguments": "p_closure_date date, p_notes text",
+      "returns": "closures",
+      "language": "plpgsql",
+      "security_definer": true
+    },
+    {
+      "name": "complete_booking_payment",
+      "arguments": "p_booking_id uuid, p_payment_method text, p_discount numeric",
+      "returns": "TABLE(booking_id uuid, amount_charged numeric, payment_status text)",
+      "language": "plpgsql",
+      "security_definer": true
+    },
+    {
+      "name": "create_public_booking",
+      "arguments": "p_client_name text, p_phone text, p_barber_id uuid, p_service_id uuid, p_booking_date date, p_start_time time without time zone, p_notes text",
+      "returns": "TABLE(booking_id uuid, confirmation_token uuid)",
+      "language": "plpgsql",
+      "security_definer": true
+    },
+    {
+      "name": "current_barber_id",
+      "arguments": "",
+      "returns": "uuid",
+      "language": "sql",
+      "security_definer": true
+    },
+    {
+      "name": "get_available_slots",
+      "arguments": "p_barber_id uuid, p_service_id uuid, p_booking_date date",
+      "returns": "TABLE(slot_time time without time zone)",
+      "language": "plpgsql",
+      "security_definer": true
+    },
+    {
+      "name": "get_barber_sale_products",
+      "arguments": "",
+      "returns": "TABLE(id uuid, name text, sale_price numeric, stock integer)",
+      "language": "plpgsql",
+      "security_definer": true
+    },
+    {
+      "name": "get_my_booking_slots",
+      "arguments": "p_booking_id uuid, p_date date",
+      "returns": "TABLE(slot_time time without time zone)",
+      "language": "plpgsql",
+      "security_definer": true
+    },
+    {
+      "name": "get_my_bookings",
+      "arguments": "p_start_date date, p_end_date date",
+      "returns": "TABLE(id uuid, booking_date date, start_time time without time zone, end_time time without time zone, service_name text, duration_minutes integer, client_name text, phone text, status text, source text, cancellation_reason text, reminded boolean)",
+      "language": "plpgsql",
+      "security_definer": true
+    },
+    {
+      "name": "get_my_sales",
+      "arguments": "p_start_date date, p_end_date date",
+      "returns": "TABLE(id uuid, sold_at timestamp with time zone, product_name text, quantity integer, unit_price numeric, total numeric, payment_method text, sold_by_name text, commission_rate numeric, commission_amount numeric)",
+      "language": "plpgsql",
+      "security_definer": true
+    },
+    {
+      "name": "get_my_staff_profile",
+      "arguments": "",
+      "returns": "TABLE(user_id uuid, full_name text, role text, barber_id uuid, barber_name text, commission_percentage numeric)",
+      "language": "sql",
+      "security_definer": true
+    },
+    {
+      "name": "get_public_shop_settings",
+      "arguments": "",
+      "returns": "TABLE(shop_name text, address text, phone text, whatsapp text, logo_url text, cover_url text, primary_color text, accent_color text, grace_minutes integer, booking_notice text)",
+      "language": "sql",
+      "security_definer": true
+    },
+    {
+      "name": "get_report_barbers",
+      "arguments": "p_start_date date, p_end_date date",
+      "returns": "TABLE(barber_id uuid, barber_name text, services_count integer, revenue numeric)",
+      "language": "plpgsql",
+      "security_definer": true
+    },
+    {
+      "name": "get_report_daily",
+      "arguments": "p_start_date date, p_end_date date",
+      "returns": "TABLE(report_date date, services_total numeric, products_total numeric, discounts_total numeric, grand_total numeric, customers_count integer)",
+      "language": "plpgsql",
+      "security_definer": true
+    },
+    {
+      "name": "get_report_products",
+      "arguments": "p_start_date date, p_end_date date",
+      "returns": "TABLE(product_name text, units_sold integer, revenue numeric)",
+      "language": "plpgsql",
+      "security_definer": true
+    },
+    {
+      "name": "get_report_services",
+      "arguments": "p_start_date date, p_end_date date",
+      "returns": "TABLE(service_name text, services_count integer, revenue numeric, average_ticket numeric)",
+      "language": "plpgsql",
+      "security_definer": true
+    },
+    {
+      "name": "get_report_summary",
+      "arguments": "p_start_date date, p_end_date date",
+      "returns": "TABLE(start_date date, end_date date, attended_services_count integer, unique_clients integer, reservations_count integer, walkins_count integer, services_gross numeric, discounts_total numeric, services_net numeric, products_total numeric, grand_total numeric, cash_total numeric, transfer_total numeric, card_total numeric, other_total numeric)",
+      "language": "plpgsql",
+      "security_definer": true
+    },
+    {
+      "name": "is_admin",
+      "arguments": "",
+      "returns": "boolean",
+      "language": "sql",
+      "security_definer": true
+    },
+    {
+      "name": "is_staff",
+      "arguments": "",
+      "returns": "boolean",
+      "language": "sql",
+      "security_definer": true
+    },
+    {
+      "name": "prepare_booking_snapshot",
+      "arguments": "",
+      "returns": "trigger",
+      "language": "plpgsql",
+      "security_definer": false
+    },
+    {
+      "name": "protect_sale_snapshot_v1",
+      "arguments": "",
+      "returns": "trigger",
+      "language": "plpgsql",
+      "security_definer": false
+    },
+    {
+      "name": "record_admin_product_sale",
+      "arguments": "p_product_id uuid, p_quantity integer, p_payment_method text, p_request_id uuid",
+      "returns": "TABLE(sale_id uuid, new_stock integer, sale_total numeric)",
+      "language": "plpgsql",
+      "security_definer": true
+    },
+    {
+      "name": "record_my_product_sale",
+      "arguments": "p_product_id uuid, p_quantity integer, p_payment_method text, p_request_id uuid",
+      "returns": "TABLE(sale_id uuid, new_stock integer, sale_total numeric)",
+      "language": "plpgsql",
+      "security_definer": true
+    },
+    {
+      "name": "record_product_sale",
+      "arguments": "p_product_id uuid, p_quantity integer, p_payment_method text, p_barber_id uuid, p_booking_id uuid",
+      "returns": "TABLE(sale_id uuid, new_stock integer, sale_total numeric)",
+      "language": "sql",
+      "security_definer": true
+    },
+    {
+      "name": "record_sale_core_v1",
+      "arguments": "p_product_id uuid, p_quantity integer, p_payment_method text, p_barber_id uuid, p_booking_id uuid, p_request_id uuid",
+      "returns": "TABLE(sale_id uuid, new_stock integer, sale_total numeric)",
+      "language": "plpgsql",
+      "security_definer": true
+    },
+    {
+      "name": "reschedule_my_booking",
+      "arguments": "p_booking_id uuid, p_date date, p_time time without time zone",
+      "returns": "void",
+      "language": "plpgsql",
+      "security_definer": true
+    },
+    {
+      "name": "save_staff_booking",
+      "arguments": "p_booking_id uuid, p_client_name text, p_phone text, p_barber_id uuid, p_service_id uuid, p_booking_date date, p_start_time time without time zone, p_source text, p_notes text",
+      "returns": "TABLE(booking_id uuid)",
+      "language": "plpgsql",
+      "security_definer": true
+    },
+    {
+      "name": "set_barber_commission",
+      "arguments": "p_barber_id uuid, p_percentage numeric",
+      "returns": "void",
+      "language": "plpgsql",
+      "security_definer": true
+    },
+    {
+      "name": "set_my_booking_status",
+      "arguments": "p_booking_id uuid, p_status text, p_reason text, p_payment_method text",
+      "returns": "void",
+      "language": "plpgsql",
+      "security_definer": true
+    },
+    {
+      "name": "set_updated_at",
+      "arguments": "",
+      "returns": "trigger",
+      "language": "plpgsql",
+      "security_definer": false
+    },
+    {
+      "name": "validate_booking_schedule",
+      "arguments": "",
+      "returns": "trigger",
+      "language": "plpgsql",
+      "security_definer": false
+    }
+  ],
+  "triggers": [
+    {
+      "table": "admin_profiles",
+      "name": "admin_profiles_updated_at",
+      "timing": "BEFORE",
+      "event": "UPDATE",
+      "statement": "EXECUTE FUNCTION set_updated_at()"
+    },
+    {
+      "table": "barbers",
+      "name": "barbers_updated_at",
+      "timing": "BEFORE",
+      "event": "UPDATE",
+      "statement": "EXECUTE FUNCTION set_updated_at()"
+    },
+    {
+      "table": "bookings",
+      "name": "bookings_10_snapshot",
+      "timing": "BEFORE",
+      "event": "INSERT",
+      "statement": "EXECUTE FUNCTION prepare_booking_snapshot()"
+    },
+    {
+      "table": "bookings",
+      "name": "bookings_10_snapshot",
+      "timing": "BEFORE",
+      "event": "UPDATE",
+      "statement": "EXECUTE FUNCTION prepare_booking_snapshot()"
+    },
+    {
+      "table": "bookings",
+      "name": "bookings_20_schedule",
+      "timing": "BEFORE",
+      "event": "INSERT",
+      "statement": "EXECUTE FUNCTION validate_booking_schedule()"
+    },
+    {
+      "table": "bookings",
+      "name": "bookings_20_schedule",
+      "timing": "BEFORE",
+      "event": "UPDATE",
+      "statement": "EXECUTE FUNCTION validate_booking_schedule()"
+    },
+    {
+      "table": "bookings",
+      "name": "bookings_updated_at",
+      "timing": "BEFORE",
+      "event": "UPDATE",
+      "statement": "EXECUTE FUNCTION set_updated_at()"
+    },
+    {
+      "table": "business_hours",
+      "name": "business_hours_updated_at",
+      "timing": "BEFORE",
+      "event": "UPDATE",
+      "statement": "EXECUTE FUNCTION set_updated_at()"
+    },
+    {
+      "table": "clients",
+      "name": "clients_updated_at",
+      "timing": "BEFORE",
+      "event": "UPDATE",
+      "statement": "EXECUTE FUNCTION set_updated_at()"
+    },
+    {
+      "table": "closures",
+      "name": "closures_updated_at",
+      "timing": "BEFORE",
+      "event": "UPDATE",
+      "statement": "EXECUTE FUNCTION set_updated_at()"
+    },
+    {
+      "table": "products",
+      "name": "products_updated_at",
+      "timing": "BEFORE",
+      "event": "UPDATE",
+      "statement": "EXECUTE FUNCTION set_updated_at()"
+    },
+    {
+      "table": "sales",
+      "name": "sales_snapshot_guard_v1",
+      "timing": "BEFORE",
+      "event": "UPDATE",
+      "statement": "EXECUTE FUNCTION protect_sale_snapshot_v1()"
+    },
+    {
+      "table": "services",
+      "name": "services_updated_at",
+      "timing": "BEFORE",
+      "event": "UPDATE",
+      "statement": "EXECUTE FUNCTION set_updated_at()"
+    },
+    {
+      "table": "settings",
+      "name": "settings_updated_at",
+      "timing": "BEFORE",
+      "event": "UPDATE",
+      "statement": "EXECUTE FUNCTION set_updated_at()"
+    },
+    {
+      "table": "unavailability",
+      "name": "unavailability_updated_at",
+      "timing": "BEFORE",
+      "event": "UPDATE",
+      "statement": "EXECUTE FUNCTION set_updated_at()"
+    }
+  ]
+}
