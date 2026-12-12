@@ -1,0 +1,10 @@
+.shop-dashboard {max-width:52rem;margin:auto;padding:1rem;color:#172d48;background:#f5f3ef;min-height:100vh}
+.shop-dashboard header,.shop-dashboard section,.shop-dashboard form {display:grid;gap:.75rem;background:white;border-radius:12px;padding:1rem;margin-block:.8rem}
+.shop-dashboard header {background:#152d48;color:white}
+.shop-dashboard h1 {font-size:2rem;font-weight:700}
+.shop-dashboard h2 {font-size:1.2rem;font-weight:700}
+.shop-dashboard label {display:grid;gap:.3rem}
+.shop-dashboard input,.shop-dashboard select {border:1px solid #747d84;border-radius:6px;padding:.55rem;background:white;color:#172d48;width:100%}
+.shop-dashboard button {background:#9e2135;color:white;padding:.65rem 1rem;border-radius:8px;justify-self:start}
+.shop-dashboard button:disabled {opacity:.65}
+.shop-dashboard .shop-cover {width:100%;max-height:12rem;object-fit:cover}

@@ -77,9 +77,7 @@ import {
 import { Toaster } from "@/components/ui/sonner";
 import { toast } from "sonner";
 
-const SUPABASE_URL = "https://zceynqtydsxgvkpgrfbk.supabase.co";
-const KEY =
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpjZXlucXR5ZHN4Z3ZrcGdyZmJrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc3NDk0MDAsImV4cCI6MjEwMzMyNTQwMH0.OJqGtNKnzXl5t1gkzo8dZk7t4Y2OY5FK8oDNg8PHacI";
+import { SUPABASE_URL, KEY } from "@/lib/negocios/config";
 type Service = {
   id: string;
   name: string;
