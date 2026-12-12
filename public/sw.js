@@ -1,4 +1,4 @@
-const CACHE="la-barberia-static-b-3d-v23";
+const CACHE="la-barberia-static-booking-push-v24";
 const SHELL=["/manifest.webmanifest","/icons/b-3d-192.png","/icons/b-3d-512.png","/icons/b-3d-badge.png"];
 
 self.addEventListener("install",event=>{
@@ -31,6 +31,17 @@ self.addEventListener("push", event => {
   event.waitUntil(self.registration.showNotification(message.title || "La BARberia", {
     body: typeof message.body === "string" ? message.body : "",
     icon: "/icons/b-3d-192.png",
-    badge: "/icons/b-3d-badge.png"
+    badge: "/icons/b-3d-badge.png",
+    tag: typeof message.tag === "string" ? message.tag : undefined,
+    data: {url: ["/app","/barbero","/administracion"].includes(message.url) ? message.url : "/app"}
+  }));
+});
+
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+  const url = new URL(event.notification.data?.url || "/app", self.location.origin).href;
+  event.waitUntil(self.clients.matchAll({type:"window"}).then(windows=>{
+    const target=windows.find(client=>client.url===url);
+    return target ? target.focus() : self.clients.openWindow(url);
   }));
 });

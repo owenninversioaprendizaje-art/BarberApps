@@ -1487,3 +1487,10 @@ input, textarea, [data-slot="select-trigger"] { min-width: 0; max-width: 100%; }
   outline: 3px solid #ffcf72;
   outline-offset: -3px;
 }
+
+.staff-entry-links { display:flex; flex-wrap:wrap; justify-content:center; gap:16px; padding:24px 16px; }
+.staff-entry-links a { background:#122944; color:#fff6e7; border:1px solid #547597; border-radius:8px; padding:12px 18px; text-decoration:underline; text-underline-offset:3px; }
+.staff-entry-links a:focus-visible { outline:3px solid #ffcf72; outline-offset:3px; }
+
+.push-enrollment button { background:#14579d;color:#fff;padding:12px 16px;border-radius:8px; }
+.push-enrollment p {font-size:14px;max-width:28rem;line-height:1.5}

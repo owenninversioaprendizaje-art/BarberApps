@@ -17,7 +17,7 @@ test("public route only mounts booking", async () => {
   const html = renderToStaticMarkup(React.createElement(Home));
   assert.match(html, /Cliente · Reservar/);
   assert.match(html, /Barbero/);
-  assert.doesNotMatch(html, /Acceso administrativo|Acceso del barbero|Administración/);
+  assert.doesNotMatch(html, /Acceso del barbero|Panel privado|Verificando acceso/);
   assert.match(html, /Ingeniero Owenn Chavarria/);
   assert.match(html, /2\.0\.0/);
   for (const step of [1,2,3,4]) assert.match(html, new RegExp(`aria-label="Paso ${step}"`));

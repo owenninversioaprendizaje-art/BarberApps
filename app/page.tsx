@@ -3,6 +3,7 @@ import { adminSaleKey, readAdminSale, commitAdminSale, withAdminSaleLock, type P
 import { validMoney, validQuantity, validDuration, readAllPages, reportProductTotal } from "@/lib/business-validation";
 import { ChangeEvent, FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { canEnterPortal, usePortal } from "./staff/portal";
+import { PushButton } from "./staff/push-button";
 import { BarberPanel } from "./staff/barber-panel";
 import { AdminStaffSettings } from "./staff/admin-staff-settings";
 import { StaffLogin, validRange, type StaffProfile, type StaffRpc, type StaffRead } from "./staff/shared";
@@ -2079,6 +2080,7 @@ function HomeSession({ resetSession }: { resetSession: () => void }) {
       <section className="workspace">
         {session && staffProfile && <div className="staff-session-bar">
           <span>{staffProfile.barber_name || staffProfile.full_name} · {isAdmin ? "Administración" : "Barbero"}</span>
+          <PushButton token={session} />
           <Button variant="outline" onClick={logout}><LogOut />Cerrar sesión</Button>
         </div>}
         {module === "booking" && <section aria-label="Cliente · Reservar">
@@ -2090,6 +2092,7 @@ function HomeSession({ resetSession }: { resetSession: () => void }) {
                   <h2>¡Te esperamos!</h2>
                   <p>Guarda este código para identificar tu cita.</p>
                   <code>{confirmation}</code>
+                  <PushButton bookingToken={confirmation} />
                   <div className="confirmation-summary">
                     <span><Scissors />{selected?.name || "Servicio"}</span>
                     <span><Users />{selectedBarber?.name || "Barbero"}</span>
@@ -5013,6 +5016,10 @@ function HomeSession({ resetSession }: { resetSession: () => void }) {
           {shopSettings.whatsapp && <a href={`https://wa.me/${shopSettings.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noreferrer"><MessageCircle /><span><small>¿Necesitas ayuda?</small>Escríbenos por WhatsApp</span></a>}
         </aside>}
       </section>
+      {module === "booking" && <nav className="staff-entry-links" aria-label="Acceso del personal">
+        <a href="/barbero">Acceso de barberos</a>
+        <a href="/administracion">Acceso administrativo</a>
+      </nav>}
       <footer>
         <span>
           {shopSettings.shop_name} · Reservas seguras · Honduras · Versión 2.0.0
