@@ -2,6 +2,7 @@
 import { adminSaleKey, readAdminSale, commitAdminSale, withAdminSaleLock, type PendingAdminSale } from "@/lib/admin-sale-retry";
 import { validMoney, validQuantity, validDuration, readAllPages, reportProductTotal } from "@/lib/business-validation";
 import { ChangeEvent, FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { canEnterPortal, usePortal } from "./staff/portal";
 import { BarberPanel } from "./staff/barber-panel";
 import { AdminStaffSettings } from "./staff/admin-staff-settings";
 import { StaffLogin, validRange, type StaffProfile, type StaffRpc, type StaffRead } from "./staff/shared";
@@ -22,7 +23,6 @@ import {
   Scissors,
   Search,
   Settings,
-  ShieldCheck,
   ShoppingCart,
   Smartphone,
   Trash2,
@@ -398,7 +398,7 @@ export default function Home() {
 }
 
 function HomeSession({ resetSession }: { resetSession: () => void }) {
-  const [module, setModule] = useState("booking");
+  const module = usePortal();
   const [adminPanel, setAdminPanel] = useState("agenda");
   const [staffProfile, setStaffProfile] = useState<StaffProfile | null>(null);
   const [sessionExpiry, setSessionExpiry] = useState<number | null>(null);
@@ -800,12 +800,15 @@ function HomeSession({ resetSession }: { resetSession: () => void }) {
         void api("/auth/v1/logout", { method: "POST" }, token).catch(() => {});
         throw new ApiError("Tu cuenta no tiene un acceso activo asignado. Consulta al propietario.");
       }
+      if (!canEnterPortal(module, profile.role)) {
+        void api("/auth/v1/logout", { method: "POST" }, token).catch(() => {});
+        throw new ApiError("Tu cuenta no tiene permiso para entrar a este módulo.");
+      }
       if (!mounted.current || controller.signal.aborted) return;
       form.reset();
       setStaffProfile(profile);
       setSession(token);
       setSessionExpiry(Date.now() + Math.max(1, Number(auth.expires_in) || 3600) * 1000);
-      setModule(profile.role === "barber" ? "barber" : "admin");
       toast.success("Sesión iniciada");
       if (profile.role === "barber") return;
       void loadBookings(token);
@@ -2078,21 +2081,7 @@ function HomeSession({ resetSession }: { resetSession: () => void }) {
           <span>{staffProfile.barber_name || staffProfile.full_name} · {isAdmin ? "Administración" : "Barbero"}</span>
           <Button variant="outline" onClick={logout}><LogOut />Cerrar sesión</Button>
         </div>}
-        <Tabs value={module} onValueChange={setModule}>
-          <TabsList className="main-tabs">
-            <TabsTrigger value="booking">
-              <CalendarDays />
-              Cliente · Reservar
-            </TabsTrigger>
-            {(!session || staffProfile?.role === "barber") && <TabsTrigger value="barber">
-              <Scissors />Barbero
-            </TabsTrigger>}
-            {(!session || isAdmin) && <TabsTrigger value="admin">
-              <ShieldCheck />
-              Administración
-            </TabsTrigger>}
-          </TabsList>
-          <TabsContent value="booking">
+        {module === "booking" && <section aria-label="Cliente · Reservar">
             {confirmation ? (
               <Card className="success-card">
                 <CardContent className="success-content">
@@ -2305,8 +2294,8 @@ function HomeSession({ resetSession }: { resetSession: () => void }) {
                 </Card>
               </form>
             )}
-          </TabsContent>
-          <TabsContent value="admin">
+          </section>}
+          {module === "admin" && <section aria-label="Administración">
             {!session ? <StaffLogin kind="admin" onSubmit={login} loading={loginLoading} error={loginError} /> : isAdmin ? (
               <div className="admin-space">
                 <div className="admin-head">
@@ -5013,13 +5002,12 @@ function HomeSession({ resetSession }: { resetSession: () => void }) {
 
               </div>
             ) : <p className="staff-notice">Esta cuenta no tiene acceso administrativo.</p>}
-          </TabsContent>
-          <TabsContent value="barber">
+          </section>}
+          {module === "barber" && <section aria-label="Panel del barbero">
             {!session ? <StaffLogin kind="barber" onSubmit={login} loading={loginLoading} error={loginError} /> :
               staffProfile?.role === "barber" ? <BarberPanel key={staffProfile.user_id} profile={staffProfile} rpc={staffRpc} /> :
               <p className="staff-notice">Usa una cuenta de barbero para entrar a este módulo.</p>}
-          </TabsContent>
-        </Tabs>
+          </section>}
         {module === "booking" && (shopSettings.address || shopSettings.whatsapp) && <aside className="public-contact-strip" aria-label="Contacto y ubicación">
           {shopSettings.address && <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(shopSettings.address)}`} target="_blank" rel="noreferrer"><MapPin /><span><small>Ubicación</small>{shopSettings.address}</span></a>}
           {shopSettings.whatsapp && <a href={`https://wa.me/${shopSettings.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noreferrer"><MessageCircle /><span><small>¿Necesitas ayuda?</small>Escríbenos por WhatsApp</span></a>}

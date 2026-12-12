@@ -12,12 +12,12 @@ const vite = await createServer({ appType: "custom", configFile: false, root,
 after(() => vite.close());
 const rpc = async () => { throw new Error("SSR must not request private data"); };
 
-test("public page exposes three entry points without private panels", async () => {
+test("public route only mounts booking", async () => {
   const { default: Home } = await vite.ssrLoadModule("/app/page.tsx");
   const html = renderToStaticMarkup(React.createElement(Home));
   assert.match(html, /Cliente · Reservar/);
   assert.match(html, /Barbero/);
-  assert.match(html, /Administración/);
+  assert.doesNotMatch(html, /Acceso administrativo|Acceso del barbero|Administración/);
   assert.match(html, /Ingeniero Owenn Chavarria/);
   assert.match(html, /2\.0\.0/);
   for (const step of [1,2,3,4]) assert.match(html, new RegExp(`aria-label="Paso ${step}"`));
@@ -88,4 +88,21 @@ test("barber uses scoped RPCs and persists retry identity before sending a sale"
   assert.ok(source.indexOf("localStorage.setItem(pendingKey") < source.indexOf('("record_my_product_sale", intent)'));
   assert.match(source, /const intent = pending \|\|/);
   assert.match(source, /if \(sent && !retry && status/);
+});
+
+test("private routes mount only their login and only admit their assigned roles", async () => {
+  const { canEnterPortal } = await vite.ssrLoadModule("/app/staff/portal.tsx");
+  for (const [path, role, label] of [
+    ["administracion", "admin", "Acceso administrativo"],
+    ["barbero", "barber", "Acceso del barbero"],
+  ]) {
+    const { default: Page } = await vite.ssrLoadModule('/app/'+path+'/page.tsx');
+    const html = renderToStaticMarkup(React.createElement(Page));
+    assert.ok(html.includes(label));
+    assert.doesNotMatch(html, /Cliente · Reservar|Mis ventas y comisiones|Caja y cierres/);
+    for (const candidate of ["owner", "admin", "barber", "cliente", ""]) {
+      assert.equal(canEnterPortal(role, candidate),
+        role === "admin" ? ["owner", "admin"].includes(candidate) : candidate === "barber");
+    }
+  }
 });

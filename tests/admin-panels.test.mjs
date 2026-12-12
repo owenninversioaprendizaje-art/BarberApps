@@ -16,7 +16,7 @@ const vite=await createServer({configFile:false,appType:'custom',root,
   const panel=params.get('qa-panel');
   if(params.get('qa-report')==='error') source=source.replace('[reportError, setReportError] = useState("")','[reportError, setReportError] = useState("Conexión interrumpida")');
   if(params.get('qa-report')==='ready') source=source.replace('useState<ReportSummary | null>(null)','useState<ReportSummary | null>({grand_total:290, services_net:130, products_total:160})');
-  return source.replace('useState("booking")','useState("admin")')
+  return source
    .replace('useState<StaffProfile | null>(null)',`useState<StaffProfile | null>({user_id:"qa", full_name:"QA Owner", role:"owner", barber_id:null, barber_name:null, commission_percentage:null})`)
    .replace('[session, setSession] = useState<string | null>(null)','[session, setSession] = useState<string | null>("qa-render-only")')
    .replace('defaultValue="agenda"',`defaultValue="${panel}"`)
@@ -26,7 +26,8 @@ after(()=>vite.close());
 const sections={agenda:'Agenda de citas',services:'Servicios y precios',team:'Horarios bloqueados',settings:'Guardar información',clients:'Directorio de clientes',products:'Ventas recientes',closures:'Historial de cierres',reports:'Reportes por período'};
 for(const [panel,marker] of Object.entries(sections)) test(`admin ${panel} renders only its assigned section`,async()=>{
  const {default:Home}=await vite.ssrLoadModule(`/app/page.tsx?qa-panel=${panel}`);
- const html=renderToStaticMarkup(React.createElement(Home));
+ const {StaffPortal}=await vite.ssrLoadModule('/app/staff/portal.tsx');
+ const html=renderToStaticMarkup(React.createElement(StaffPortal,{role:'admin'},React.createElement(Home)));
  assert.ok(html.includes(marker),`${panel} must render ${marker}`);
  for(const [other,text] of Object.entries(sections)) if(other!==panel) assert.ok(!html.includes(text),`${panel} must not render ${other}: ${text}`);
  assert.equal(html.includes('Jornadas semanales'),panel==='team');
@@ -38,7 +39,8 @@ for(const [panel,marker] of Object.entries(sections)) test(`admin ${panel} rende
 });
 for(const state of ['empty','error','ready']) test(`report ${state} never confuses unavailable results with zero revenue`,async()=>{
  const {default:Home}=await vite.ssrLoadModule(`/app/page.tsx?qa-panel=reports&qa-report=${state}`);
- const html=renderToStaticMarkup(React.createElement(Home));
+ const {StaffPortal}=await vite.ssrLoadModule('/app/staff/portal.tsx');
+ const html=renderToStaticMarkup(React.createElement(StaffPortal,{role:'admin'},React.createElement(Home)));
  assert.equal(html.includes('Ingresos totales'),state==='ready');
  if(state==='error') assert.match(html,/Conexión interrumpida/);
  if(state==='empty') assert.match(html,/Genera el reporte/);

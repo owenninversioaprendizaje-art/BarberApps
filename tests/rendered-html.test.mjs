@@ -31,7 +31,7 @@ for (const route of ["/", "/app"]) test(`renders the current public application 
   assert.match(html, /<html lang="es"/);
   assert.match(html, /Cliente · Reservar/);
   assert.match(html, /Barbero/);
-  assert.match(html, /Administración/);
+  assert.doesNotMatch(html, /Acceso administrativo|Acceso del barbero|Administración/);
   assert.match(html, /Ingeniero Owenn Chavarria/);
   assert.match(html, /2\.0\.0/);
   assert.match(html, /manifest\.webmanifest/);
