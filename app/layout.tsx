@@ -1,4 +1,4 @@
 import type {Metadata,Viewport} from "next"; import "./globals.css";
-export const metadata:Metadata={title:"La BARberia",description:"Reservas, agenda y administración de La BARberia.",manifest:"/manifest.webmanifest",icons:{icon:"/icon.svg",apple:"/icon.svg"}};
+export const metadata:Metadata={title:"La BARberia",description:"Reservas, agenda y administración de La BARberia.",manifest:"/manifest.webmanifest",icons:{icon:"/icons/lb-192.png",apple:"/icons/lb-180.png"}};
 export const viewport:Viewport={themeColor:"#0b0b0c",width:"device-width",initialScale:1};
 export default function RootLayout({children}:Readonly<{children:React.ReactNode}>){return <html lang="es"><body>{children}<script dangerouslySetInnerHTML={{__html:`if('serviceWorker' in navigator){window.addEventListener('load',async()=>{const registration=await navigator.serviceWorker.register('/sw.js?release=2.0.0',{updateViaCache:'none'});registration.update();let refreshing=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!refreshing){refreshing=true;window.location.reload();}});});}`}}/></body></html>}

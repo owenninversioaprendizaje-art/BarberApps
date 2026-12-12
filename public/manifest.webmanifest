@@ -1,1 +1,26 @@
-{"name":"La BARberia","short_name":"La BARberia","description":"Reservas y administración de La BARberia","id":"/app","start_url":"/app","scope":"/","display":"standalone","background_color":"#09090a","theme_color":"#0b0b0c","lang":"es-HN","icons":[{"src":"/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
+{
+  "name": "La BARberia",
+  "short_name": "La BARberia",
+  "description": "Reservas y administración de La BARberia",
+  "id": "/app",
+  "start_url": "/app",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#09090a",
+  "theme_color": "#0b0b0c",
+  "lang": "es-HN",
+  "icons": [
+    {
+      "src": "/icons/lb-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/lb-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

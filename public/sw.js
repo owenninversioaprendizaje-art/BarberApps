@@ -1,5 +1,5 @@
-const CACHE="la-barberia-static-v20";
-const SHELL=["/manifest.webmanifest","/icon.svg"];
+const CACHE="la-barberia-static-lb-v21";
+const SHELL=["/manifest.webmanifest","/icons/lb-192.png","/icons/lb-512.png","/icons/lb-badge.png"];
 
 self.addEventListener("install",event=>{
   self.skipWaiting();
@@ -17,10 +17,20 @@ self.addEventListener("fetch",event=>{
     return;
   }
   const url=new URL(event.request.url);
-  const cacheable=url.origin===self.location.origin&&(url.pathname.startsWith("/assets/")||url.pathname==="/icon.svg"||url.pathname==="/manifest.webmanifest");
+  const cacheable=url.origin===self.location.origin&&(url.pathname.startsWith("/assets/")||SHELL.includes(url.pathname));
   if(!cacheable)return;
   event.respondWith(caches.match(event.request).then(cached=>cached||fetch(event.request).then(response=>{
     if(response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(event.request,copy));}
     return response;
   })));
+});
+
+self.addEventListener("push", event => {
+  let message = {};
+  try { message = event.data?.json() || {}; } catch { /* Use the shop title. */ }
+  event.waitUntil(self.registration.showNotification(message.title || "La BARberia", {
+    body: typeof message.body === "string" ? message.body : "",
+    icon: "/icons/lb-192.png",
+    badge: "/icons/lb-badge.png"
+  }));
 });
