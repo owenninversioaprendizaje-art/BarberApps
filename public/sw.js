@@ -1,5 +1,5 @@
-const CACHE="la-barberia-static-lb-v21";
-const SHELL=["/manifest.webmanifest","/icons/lb-192.png","/icons/lb-512.png","/icons/lb-badge.png"];
+const CACHE="la-barberia-static-b-pole-v22";
+const SHELL=["/manifest.webmanifest","/icons/b-pole-192.png","/icons/b-pole-512.png","/icons/b-pole-badge.png"];
 
 self.addEventListener("install",event=>{
   self.skipWaiting();
@@ -30,7 +30,7 @@ self.addEventListener("push", event => {
   try { message = event.data?.json() || {}; } catch { /* Use the shop title. */ }
   event.waitUntil(self.registration.showNotification(message.title || "La BARberia", {
     body: typeof message.body === "string" ? message.body : "",
-    icon: "/icons/lb-192.png",
-    badge: "/icons/lb-badge.png"
+    icon: "/icons/b-pole-192.png",
+    badge: "/icons/b-pole-badge.png"
   }));
 });
