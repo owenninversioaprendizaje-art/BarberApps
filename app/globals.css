@@ -1455,3 +1455,35 @@ input, textarea, [data-slot="select-trigger"] { min-width: 0; max-width: 100%; }
   outline-offset: 3px;
 }
 .service-option.selected .service-description { color: #eee7d9; }
+
+/* Navigation follows the red, ivory and blue of the barber pole. */
+:is(.main-tabs, .admin-tabs, .staff-tabs) {
+  background: #122944;
+  border: 1px solid #547597;
+}
+:is(.main-tabs, .admin-tabs, .staff-tabs) button[data-slot="tabs-trigger"] {
+  color: #fff6e7;
+  background: #122944;
+}
+:is(.main-tabs, .admin-tabs, .staff-tabs) button[data-slot="tabs-trigger"]:hover {
+  background: #234f78;
+}
+:is(.main-tabs, .admin-tabs, .staff-tabs) button[data-state="active"] {
+  background: #14579d;
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: inset 0 -3px #fff6e7;
+}
+.main-tabs button[data-state="active"] {
+  background: #ad2035;
+}
+:is(.main-tabs, .admin-tabs, .staff-tabs) button[data-state="active"]:hover {
+  background: #10447b;
+}
+.main-tabs button[data-state="active"]:hover {
+  background: #901b2d;
+}
+:is(.main-tabs, .admin-tabs, .staff-tabs) button:focus-visible {
+  outline: 3px solid #ffcf72;
+  outline-offset: -3px;
+}
