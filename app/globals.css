@@ -1275,7 +1275,7 @@ footer strong {
 .brand-panel-compact h1 { margin: 0; font-size: clamp(24px, 4vw, 36px); overflow-wrap: anywhere; }
 
 /* Intrinsic table/form widths must not expand grid and flex ancestors. */
-.workspace, .admin-space, .admin-tab-panel, .client-module,
+.admin-space, .admin-tab-panel, .client-module,
 .barber-panel, .staff-settings, .table-region, .table-scroll,
 [data-slot="tabs"], [data-slot="tabs-content"], [data-slot="card"],
 [data-slot="card-content"], [data-slot="card-header"], [data-slot="table-container"] {
@@ -1518,3 +1518,5 @@ input, textarea, [data-slot="select-trigger"] { min-width: 0; max-width: 100%; }
   .service-option > b { max-width: 100%; overflow-wrap: anywhere; }
   .confirmation-actions > * { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
 }
+
+.public-contact-strip > a:only-child { grid-column: 1 / -1; }
