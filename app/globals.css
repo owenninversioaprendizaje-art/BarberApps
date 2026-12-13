@@ -1456,53 +1456,65 @@ input, textarea, [data-slot="select-trigger"] { min-width: 0; max-width: 100%; }
 }
 .service-option.selected .service-description { color: #eee7d9; }
 
-/* Navigation follows the red, ivory and blue of the barber pole. */
+/* Charcoal surfaces, champagne accents and warm ivory text. */
 :is(.main-tabs, .admin-tabs, .staff-tabs) {
-  background: #122944;
-  border: 1px solid #547597;
+  background: #211e19;
+  border: 1px solid #8d7548;
 }
 :is(.main-tabs, .admin-tabs, .staff-tabs) button[data-slot="tabs-trigger"] {
   color: #fff6e7;
-  background: #122944;
+  background: #211e19;
 }
 :is(.main-tabs, .admin-tabs, .staff-tabs) button[data-slot="tabs-trigger"]:hover {
-  background: #234f78;
+  background: #3c3224;
 }
 :is(.main-tabs, .admin-tabs, .staff-tabs) button[data-state="active"] {
-  background: #14579d;
-  color: #ffffff;
+  background: #e5c474;
+  color: #211a10;
   font-weight: 700;
   box-shadow: inset 0 -3px #fff6e7;
 }
-.main-tabs button[data-state="active"] {
-  background: #ad2035;
-}
 :is(.main-tabs, .admin-tabs, .staff-tabs) button[data-state="active"]:hover {
-  background: #10447b;
-}
-.main-tabs button[data-state="active"]:hover {
-  background: #901b2d;
+  background: #f0d48e;
 }
 :is(.main-tabs, .admin-tabs, .staff-tabs) button:focus-visible {
-  outline: 3px solid #ffcf72;
+  outline: 3px solid #f6d98e;
   outline-offset: -3px;
 }
 
 .staff-entry-links { display:flex; flex-wrap:wrap; justify-content:center; gap:16px; padding:24px 16px; }
-.staff-entry-links a { background:#122944; color:#fff6e7; border:1px solid #547597; border-radius:8px; padding:12px 18px; text-decoration:underline; text-underline-offset:3px; }
-.staff-entry-links a:focus-visible { outline:3px solid #ffcf72; outline-offset:3px; }
+.staff-entry-links a { background:#211e19; color:#fff6e7; border:1px solid #8d7548; border-radius:8px; padding:12px 18px; text-decoration:underline; text-underline-offset:3px; }
+.staff-entry-links a:focus-visible { outline:3px solid #f6d98e; outline-offset:3px; }
 
-.push-enrollment button { background:#14579d;color:#fff;padding:12px 16px;border-radius:8px; }
+.push-enrollment button { background:#e5c474;color:#211a10;padding:12px 16px;border-radius:8px; }
 .push-enrollment p {font-size:14px;max-width:28rem;line-height:1.5}
 
 .workspace .staff-back-link {
   margin-block: 12px;
   min-height: 44px;
-  background: #122944;
+  background: #211e19;
   color: #fff6e7;
-  border-color: #547597;
+  border-color: #8d7548;
 }
 .workspace .staff-back-link:hover {
-  background: #234f78;
+  background: #3c3224;
   color: #fff6e7;
+}
+
+.push-enrollment { min-width: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.push-enrollment button { min-height: 44px; max-width: 100%; white-space: normal; }
+.push-enrollment p { flex-basis: 100%; overflow-wrap: anywhere; }
+:is([data-slot="dialog-content"], [data-slot="alert-dialog-content"]) {
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+@media (max-width: 480px) {
+  .staff-entry-links { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .staff-entry-links a { text-align: center; }
+  .staff-session-bar > span { flex-basis: 100%; }
+  .service-option { flex-wrap: wrap; }
+  .service-option > span { flex: 1 1 120px; overflow-wrap: anywhere; }
+  .service-option > b { max-width: 100%; overflow-wrap: anywhere; }
+  .confirmation-actions > * { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
 }
