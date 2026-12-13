@@ -1494,3 +1494,15 @@ input, textarea, [data-slot="select-trigger"] { min-width: 0; max-width: 100%; }
 
 .push-enrollment button { background:#14579d;color:#fff;padding:12px 16px;border-radius:8px; }
 .push-enrollment p {font-size:14px;max-width:28rem;line-height:1.5}
+
+.workspace .staff-back-link {
+  margin-block: 12px;
+  min-height: 44px;
+  background: #122944;
+  color: #fff6e7;
+  border-color: #547597;
+}
+.workspace .staff-back-link:hover {
+  background: #234f78;
+  color: #fff6e7;
+}

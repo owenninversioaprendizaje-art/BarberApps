@@ -8,6 +8,7 @@ import { BarberPanel } from "./staff/barber-panel";
 import { AdminStaffSettings } from "./staff/admin-staff-settings";
 import { StaffLogin, validRange, type StaffProfile, type StaffRpc, type StaffRead } from "./staff/shared";
 import {
+  ArrowLeft,
   BarChart3,
   CalendarPlus,
   CalendarDays,
@@ -2078,6 +2079,11 @@ function HomeSession({ resetSession }: { resetSession: () => void }) {
         )}
       </section>
       <section className="workspace">
+        {module !== "booking" && (
+          <Button asChild variant="outline" className="staff-back-link">
+            <a href="/app"><ArrowLeft aria-hidden="true" />Volver a reservas</a>
+          </Button>
+        )}
         {session && staffProfile && <div className="staff-session-bar">
           <span>{staffProfile.barber_name || staffProfile.full_name} · {isAdmin ? "Administración" : "Barbero"}</span>
           <PushButton token={session} />
