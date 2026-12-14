@@ -4,6 +4,7 @@ import { validMoney, validQuantity, validDuration, readAllPages, reportProductTo
 import { ChangeEvent, FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { canEnterPortal, usePortal } from "./staff/portal";
 import { BookingUpdates } from "./staff/booking-updates";
+import { AccountMenu } from "./staff/account-menu";
 import { PushButton } from "./staff/push-button";
 import { BarberPanel } from "./staff/barber-panel";
 import { AdminStaffSettings } from "./staff/admin-staff-settings";
@@ -15,7 +16,6 @@ import {
   CheckCircle2,
   Clock3,
   Copy,
-  LogOut,
   MapPin,
   MessageCircle,
   ImageUp,
@@ -445,7 +445,7 @@ function HomeSession({ resetSession }: { resetSession: () => void }) {
     [cancelReason, setCancelReason] = useState(""),
     [cancelSaving, setCancelSaving] = useState(false),
     [agendaSearch, setAgendaSearch] = useState(""),
-    [agendaDate, setAgendaDate] = useState("");
+    [agendaDate, setAgendaDate] = useState(today());
   const [adminServices, setAdminServices] = useState<Service[]>([]),
     [serviceDialog, setServiceDialog] = useState(false),
     [editingService, setEditingService] = useState<Service | null>(null),
@@ -594,7 +594,10 @@ function HomeSession({ resetSession }: { resetSession: () => void }) {
         `${booking.clients?.name || ""} ${booking.clients?.phone || ""} ${booking.service_name} ${booking.barbers?.name || ""}`.toLocaleLowerCase(
           "es-HN",
         );
-      return matchesDate && (!query || haystack.includes(query));
+      const digits = query.replace(/\D/g, "");
+      const phoneMatch = /^[+\d\s()-]+$/.test(query) && digits.length > 0 &&
+        (booking.clients?.phone || "").replace(/\D/g, "").includes(digits);
+      return matchesDate && (!query || haystack.includes(query) || phoneMatch);
     });
   }, [bookings, agendaDate, agendaSearch]);
   const agendaSummary = useMemo(() => {
@@ -2117,9 +2120,7 @@ function HomeSession({ resetSession }: { resetSession: () => void }) {
           </Button>
         )}
         {session && staffProfile && <div className="staff-session-bar">
-          <span>{staffProfile.barber_name || staffProfile.full_name} · {isAdmin ? "Administración" : "Barbero"}</span>
-          <PushButton token={session} />
-          <Button variant="outline" onClick={logout}><LogOut />Cerrar sesión</Button>
+          <AccountMenu profile={staffProfile} token={session} rpc={staffRpc} logout={logout}/>
         </div>}
         {session && staffProfile && <BookingUpdates rpc={staffRpc} />}
         {module === "booking" && <section aria-label="Cliente · Reservar">
@@ -2404,6 +2405,7 @@ function HomeSession({ resetSession }: { resetSession: () => void }) {
                           Limpiar
                         </Button>
                       )}
+                      <Button variant="outline" onClick={() => setAgendaDate(today())}>Hoy</Button>
                       <Button variant="outline" onClick={() => loadBookings()}>
                         Actualizar
                       </Button>
@@ -2411,7 +2413,7 @@ function HomeSession({ resetSession }: { resetSession: () => void }) {
                     <Card className="table-card">
                       <CardContent className="p-0">
                         <div className="table-scroll">
-                          <Table>
+                          <Table className="appointments-table">
                             <TableHeader>
                               <TableRow>
                                 <TableHead>Fecha</TableHead>

@@ -1532,3 +1532,23 @@ input, textarea, [data-slot="select-trigger"] { min-width: 0; max-width: 100%; }
 }
 .booking-updates h2 { font-weight: 700; color: #e5c474; }
 .booking-updates li { padding-block: 4px; }
+
+.appointments-table { min-width: 850px; table-layout: auto; }
+.appointments-table .status-select { width: 155px; min-width: 155px; max-width: none; flex-shrink: 0; white-space: nowrap; }
+.appointments-table .status-select [data-slot="select-value"] { white-space: nowrap; overflow-wrap: normal; }
+.account-menu { position: relative; margin-left: auto; max-width: 100%; }
+.account-menu summary { display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 12px 16px; border: 1px solid #8d7548; border-radius: 10px; color: #fff6e7; background: #211e19; min-height: 44px; }
+.account-menu summary img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+.account-menu-content { position: absolute; z-index: 30; right: 0; top: calc(100% + 8px); width: min(320px,calc(100vw - 32px)); display: grid; gap: 10px; padding: 14px; border: 1px solid #8d7548; border-radius: 12px; background: #211e19; box-shadow: 0 12px 30px #0008; }
+.account-menu-content button { width: 100%; white-space: normal; min-height: 44px; }
+.account-menu-content .push-enrollment { display: grid; }
+.staff-light { --background: #f3f0e9; --foreground: #211e19; }
+.staff-light .app-shell { background: #f3f0e9; }
+.staff-light .admin-head h2, .staff-light .section-toolbar h3, .staff-light .section-toolbar p { color: #292319; }
+.staff-light .ambient-layer { display: none; }
+.staff-light .booking-updates { background: #fffaf0; color: #292319; }
+.staff-light .booking-updates h2 { color: #72571c; }
+@media(max-width:700px) {
+ .agenda-toolbar-actions input[type="date"] { min-width: 155px; flex: 1 1 155px; }
+ .agenda-toolbar-actions .search-field { flex: 1 1 100%; min-width: 0; }
+}
