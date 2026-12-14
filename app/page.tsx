@@ -2115,13 +2115,13 @@ function HomeSession({ resetSession }: { resetSession: () => void }) {
       </section>
       <section className="workspace">
         {module !== "booking" && (
-          <Button asChild variant="outline" className="staff-back-link">
-            <a href="/app"><ArrowLeft aria-hidden="true" />Volver a reservas</a>
-          </Button>
+          <nav className="staff-navigation-bar" aria-label="Navegación del personal">
+            <Button asChild variant="outline" className="staff-back-link">
+              <a href="/app"><ArrowLeft aria-hidden="true" />Volver a reservas</a>
+            </Button>
+            {session && staffProfile && <AccountMenu profile={staffProfile} token={session} rpc={staffRpc} logout={logout}/>}
+          </nav>
         )}
-        {session && staffProfile && <div className="staff-session-bar">
-          <AccountMenu profile={staffProfile} token={session} rpc={staffRpc} logout={logout}/>
-        </div>}
         {session && staffProfile && <BookingUpdates rpc={staffRpc} />}
         {module === "booking" && <section aria-label="Cliente · Reservar">
             {trackingCode && <BookingUpdates code={trackingCode} rpc={publicRpc} />}
