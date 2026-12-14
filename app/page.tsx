@@ -3204,7 +3204,7 @@ function HomeSession({ resetSession }: { resetSession: () => void }) {
                         </div>
                       </CardContent>
                     </Card>
-<AdminStaffSettings rpc={staffRpc} read={staffRead} barbers={adminBarbers}
+<AdminStaffSettings rpc={staffRpc} read={staffRead} barbers={adminBarbers} token={session || undefined}
                       owner={staffProfile?.role === "owner"} />
 <Card className="table-card settings-card schedule-card">
                       <CardHeader>

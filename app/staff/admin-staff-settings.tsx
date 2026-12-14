@@ -6,14 +6,15 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { KEY, SUPABASE_URL } from "@/lib/negocios/config";
 import { toast } from "sonner";
 import { messageOf, type StaffRpc, type StaffRead } from "./shared";
 
 type TeamMember = { id: string; name: string; active?: boolean };
 type Commission = { barber_id: string; percentage: number };
 type Account = { id: string; full_name: string; barber_id: string | null; active: boolean };
-export function AdminStaffSettings({ rpc, read, barbers, owner }: {
-  rpc: StaffRpc; read: StaffRead; barbers: TeamMember[]; owner: boolean;
+export function AdminStaffSettings({ rpc, read, barbers, owner, token }: {
+  rpc: StaffRpc; read: StaffRead; barbers: TeamMember[]; owner: boolean; token?: string;
 }) {
   const [rates, setRates] = useState<Commission[]>([]);
   const [accounts, setAccounts] = useState<Account[]>([]);
@@ -47,6 +48,26 @@ export function AdminStaffSettings({ rpc, read, barbers, owner }: {
     try {
       await rpc("set_barber_commission", { p_barber_id: barberId, p_percentage: value });
       toast.success("Comisión guardada. Se aplicará a las próximas ventas.");
+      await load();
+    } catch (err) { setError(messageOf(err)); }
+    finally { busy.current = false; setSaving(false); }
+  }
+  async function createAccount(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (busy.current || !token) return;
+    const form = e.currentTarget;
+    const fields = new FormData(form);
+    busy.current = true; setSaving(true); setError("");
+    try {
+      const response = await fetch(SUPABASE_URL + "/functions/v1/create-barber-account", {
+        method: "POST",
+        headers: { apikey: KEY, Authorization: "Bearer " + token, "Content-Type": "application/json" },
+        body: JSON.stringify({ barberId: fields.get("barberId"), email: fields.get("email"), password: fields.get("password") }),
+      });
+      const result = await response.json().catch(() => null);
+      if (!response.ok) throw Error(result?.message || "No se pudo crear la cuenta.");
+      form.reset();
+      toast.success("Cuenta creada. Comparte el correo y la contraseña con el barbero.");
       await load();
     } catch (err) { setError(messageOf(err)); }
     finally { busy.current = false; setSaving(false); }
@@ -94,6 +115,23 @@ export function AdminStaffSettings({ rpc, read, barbers, owner }: {
           })}
         </TableBody></Table></div>
         <Button variant="outline" onClick={() => load()} disabled={loading || saving}>Actualizar accesos y comisiones</Button>
+        {token && <form className="staff-stack staff-account-form" onSubmit={createAccount}>
+          <h4>Crear acceso de barbero</h4>
+          <p>El correo será su usuario para entrar al panel de Barbero.</p>
+          <div><Label htmlFor="new-account-barber">Barbero</Label>
+            <select className="min-h-11 w-full rounded-md border border-input bg-background px-3 text-foreground" id="new-account-barber" name="barberId" required defaultValue="" disabled={saving || loading}>
+              <option value="" disabled>Selecciona un barbero activo sin cuenta</option>
+              {barbers.filter(b => b.active && !accounts.some(a => a.barber_id === b.id && a.active)).map(b =>
+                <option key={b.id} value={b.id}>{b.name}</option>)}
+            </select>
+          </div>
+          <div><Label htmlFor="new-account-email">Correo de acceso</Label>
+            <Input id="new-account-email" name="email" type="email" autoComplete="off" required maxLength={254} disabled={saving} /></div>
+          <div><Label htmlFor="new-account-password">Contraseña inicial</Label>
+            <Input id="new-account-password" name="password" type="password" autoComplete="new-password"
+              required minLength={8} maxLength={72} disabled={saving} /></div>
+          <Button disabled={saving || loading}>{saving ? "Guardando…" : "Crear cuenta"}</Button>
+        </form>}
         {owner && <form className="staff-stack staff-account-form" onSubmit={assign}>
           <h4>Vincular cuenta de barbero</h4>
           <p>Primero crea una cuenta individual en Supabase → Authentication → Users → Add user. Copia su User UID aquí. No uses tu cuenta de propietario ni compartas su contraseña.</p>
