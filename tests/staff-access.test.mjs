@@ -83,7 +83,7 @@ test("login checks role before any central loader and resets private state on lo
 test("barber uses scoped RPCs and persists retry identity before sending a sale", async () => {
   const source = await readFile(new URL("../app/staff/barber-panel.tsx", import.meta.url), "utf8");
   assert.doesNotMatch(source, /\/rest\/v1\/(bookings|sales|products)|service_role|p_barber_id/);
-  for (const name of ["get_my_bookings", "get_my_sales", "get_my_booking_slots", "reschedule_my_booking", "set_my_booking_status", "record_my_product_sale"])
+  for (const name of ["get_my_bookings", "get_my_sales", "get_my_booking_slots", "propose_my_booking_time", "set_my_booking_status", "record_my_product_sale"])
     assert.ok(source.includes(`"${name}"`));
   assert.ok(source.indexOf("localStorage.setItem(pendingKey") < source.indexOf('("record_my_product_sale", intent)'));
   assert.match(source, /const intent = pending \|\|/);

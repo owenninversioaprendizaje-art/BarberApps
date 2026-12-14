@@ -1520,3 +1520,15 @@ input, textarea, [data-slot="select-trigger"] { min-width: 0; max-width: 100%; }
 }
 
 .public-contact-strip > a:only-child { grid-column: 1 / -1; }
+
+.booking-updates {
+  margin-block: 14px;
+  padding: 16px;
+  background: #211e19;
+  color: #fff6e7;
+  border: 1px solid #8d7548;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.booking-updates h2 { font-weight: 700; color: #e5c474; }
+.booking-updates li { padding-block: 4px; }

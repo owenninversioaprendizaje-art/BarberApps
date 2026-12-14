@@ -3,6 +3,7 @@ import { adminSaleKey, readAdminSale, commitAdminSale, withAdminSaleLock, type P
 import { validMoney, validQuantity, validDuration, readAllPages, reportProductTotal } from "@/lib/business-validation";
 import { ChangeEvent, FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { canEnterPortal, usePortal } from "./staff/portal";
+import { BookingUpdates } from "./staff/booking-updates";
 import { PushButton } from "./staff/push-button";
 import { BarberPanel } from "./staff/barber-panel";
 import { AdminStaffSettings } from "./staff/admin-staff-settings";
@@ -10,7 +11,6 @@ import { StaffLogin, validRange, type StaffProfile, type StaffRpc, type StaffRea
 import {
   ArrowLeft,
   BarChart3,
-  CalendarPlus,
   CalendarDays,
   CheckCircle2,
   Clock3,
@@ -79,9 +79,7 @@ import {
 import { Toaster } from "@/components/ui/sonner";
 import { toast } from "sonner";
 
-const SUPABASE_URL = "https://zceynqtydsxgvkpgrfbk.supabase.co";
-const KEY =
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpjZXlucXR5ZHN4Z3ZrcGdyZmJrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc3NDk0MDAsImV4cCI6MjEwMzMyNTQwMH0.OJqGtNKnzXl5t1gkzo8dZk7t4Y2OY5FK8oDNg8PHacI";
+import { SUPABASE_URL, KEY } from "@/lib/negocios/config";
 type Service = {
   id: string;
   name: string;
@@ -401,6 +399,15 @@ export default function Home() {
 
 function HomeSession({ resetSession }: { resetSession: () => void }) {
   const module = usePortal();
+  const sessionKey = "barberia.staff."+module;
+  const publicRpc = useCallback((name:string,body:object={}) =>
+    api("/rest/v1/rpc/"+name,{method:"POST",body:JSON.stringify(body)}),[]);
+  const [trackingCode,setTrackingCode]=useState("");
+  useEffect(()=>{
+    if(module!=="booking")return;
+    const code=new URLSearchParams(location.search).get("cita")||localStorage.getItem("barberia.last-booking")||"";
+    if(/^[0-9a-f-]{36}$/i.test(code))setTrackingCode(code);
+  },[module]);
   const [adminPanel, setAdminPanel] = useState("agenda");
   const [staffProfile, setStaffProfile] = useState<StaffProfile | null>(null);
   const [sessionExpiry, setSessionExpiry] = useState<number | null>(null);
@@ -538,9 +545,10 @@ function HomeSession({ resetSession }: { resetSession: () => void }) {
   }, [session, isAdmin]);
   const logout = useCallback(() => {
     loginAbort.current?.abort();
+    localStorage.removeItem(sessionKey);
     if (session) void api("/auth/v1/logout", { method: "POST" }, session).catch(() => {});
     resetSession(); // Remount clears every private list, modal and pending session state.
-  }, [session, resetSession]);
+  }, [session, resetSession, sessionKey]);
   useEffect(() => {
     mounted.current = true;
     return () => { mounted.current = false; loginAbort.current?.abort(); };
@@ -577,29 +585,7 @@ function HomeSession({ resetSession }: { resetSession: () => void }) {
     }
   }
 
-  function downloadCalendarEvent() {
-    if (!selected || !selectedBarber || !date || !time) return;
-    const start = new Date(`${date}T${time}:00`);
-    const end = new Date(start.getTime() + selected.duration_minutes * 60_000);
-    const stamp = (value: Date) => value.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
-    const clean = (value: string) => value.replace(/([,;\\])/g, "\\$1").replace(/\n/g, "\\n");
-    const calendar = [
-      "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Barberia PWA//Reserva//ES", "BEGIN:VEVENT",
-      `UID:${confirmation || crypto.randomUUID()}@barberia-pwa`,
-      `DTSTAMP:${stamp(new Date())}`, `DTSTART:${stamp(start)}`, `DTEND:${stamp(end)}`,
-      `SUMMARY:${clean(`${selected.name} en ${shopSettings.shop_name}`)}`,
-      `DESCRIPTION:${clean(`Barbero: ${selectedBarber.name}. Código: ${confirmation || "pendiente"}.`)}`,
-      ...(shopSettings.address ? [`LOCATION:${clean(shopSettings.address)}`] : []),
-      "END:VEVENT", "END:VCALENDAR",
-    ].join("\r\n");
-    const url = URL.createObjectURL(new Blob([calendar], { type: "text/calendar;charset=utf-8" }));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `cita-${date}-${time.replace(":", "")}.ics`;
-    link.click();
-    URL.revokeObjectURL(url);
-    toast.success("Cita lista para agregar al calendario");
-  }
+
   const filteredBookings = useMemo(() => {
     const query = agendaSearch.trim().toLocaleLowerCase("es-HN");
     return bookings.filter((booking) => {
@@ -760,7 +746,12 @@ function HomeSession({ resetSession }: { resetSession: () => void }) {
           p_notes: null,
         }),
       });
-      setConfirmation(result?.[0]?.confirmation_token || "confirmada");
+      const code=result?.[0]?.confirmation_token;
+      setConfirmation(code || "confirmada");
+      if(code){
+        setTrackingCode(code);
+        localStorage.setItem("barberia.last-booking",code);
+      }
       toast.success("Tu cita quedó reservada");
     } catch (e) {
       setAvailabilityRefresh((value) => value + 1);
@@ -810,7 +801,9 @@ function HomeSession({ resetSession }: { resetSession: () => void }) {
       form.reset();
       setStaffProfile(profile);
       setSession(token);
-      setSessionExpiry(Date.now() + Math.max(1, Number(auth.expires_in) || 3600) * 1000);
+      const expiry=Date.now()+Math.max(1,Number(auth.expires_in)||3600)*1000;
+      localStorage.setItem(sessionKey,JSON.stringify({token,expiry}));
+      setSessionExpiry(expiry);
       toast.success("Sesión iniciada");
       if (profile.role === "barber") return;
       void loadBookings(token);
@@ -832,6 +825,45 @@ function HomeSession({ resetSession }: { resetSession: () => void }) {
       if (mounted.current) setLoginLoading(false);
     }
   }
+  useEffect(()=>{
+    if(module==="booking")return;
+    const controller=new AbortController();
+    async function restore(){
+      try{
+        const saved=JSON.parse(localStorage.getItem(sessionKey)||"null");
+        if(!saved)return;
+        if(saved.expiry<=Date.now()){localStorage.removeItem(sessionKey);return;}
+        const profiles:StaffProfile[]=await api("/rest/v1/rpc/get_my_staff_profile",{
+          method:"POST",signal:controller.signal,
+        },saved.token);
+        const profile=profiles?.[0];
+        if(controller.signal.aborted||loginBusy.current)return;
+        if(!profile||!canEnterPortal(module,profile.role)||(profile.role==="barber"&&!profile.barber_id)){
+          localStorage.removeItem(sessionKey);return;
+        }
+        setStaffProfile(profile);
+        setSession(saved.token);
+        setSessionExpiry(saved.expiry);
+        if(profile.role!=="barber"){
+          void loadBookings(saved.token);
+          void loadAdminServices(saved.token);
+          void loadTeam(saved.token);
+          void loadBusinessSettings(saved.token);
+          void loadClientStats(saved.token);
+          void loadCommerce(saved.token);
+          void loadClosures(saved.token);
+          void loadReports(saved.token,currentMonthStart(),today());
+        }
+      }catch(e){
+        if(!controller.signal.aborted&&!loginBusy.current){
+          if(e instanceof ApiError && e.status===401)localStorage.removeItem(sessionKey);
+          setLoginError("No se pudo restaurar la sesión. Puedes volver a iniciar sesión.");
+        }
+      }
+    }
+    void restore();
+    return ()=>controller.abort();
+  },[module,sessionKey]);
   async function loadBookings(token = session || "") {
     setAdminLoading(true);
     try {
@@ -2089,27 +2121,19 @@ function HomeSession({ resetSession }: { resetSession: () => void }) {
           <PushButton token={session} />
           <Button variant="outline" onClick={logout}><LogOut />Cerrar sesión</Button>
         </div>}
+        {session && staffProfile && <BookingUpdates rpc={staffRpc} />}
         {module === "booking" && <section aria-label="Cliente · Reservar">
+            {trackingCode && <BookingUpdates code={trackingCode} rpc={publicRpc} />}
             {confirmation ? (
               <Card className="success-card">
                 <CardContent className="success-content">
                   <CheckCircle2 />
-                  <p className="eyebrow">Reserva confirmada</p>
-                  <h2>¡Te esperamos!</h2>
+                  <p className="eyebrow">Solicitud recibida</p>
+                  <h2>Tu cita está pendiente de aceptación</h2>
                   <p>Guarda este código para identificar tu cita.</p>
                   <code>{confirmation}</code>
                   <PushButton bookingToken={confirmation} />
-                  <div className="confirmation-summary">
-                    <span><Scissors />{selected?.name || "Servicio"}</span>
-                    <span><Users />{selectedBarber?.name || "Barbero"}</span>
-                    <span><CalendarDays />{readableDate(date)} · {time}</span>
-                    {shopSettings.address && <span><MapPin />{shopSettings.address}</span>}
-                  </div>
-                  <div className="confirmation-actions">
-                    <Button type="button" variant="outline" onClick={copyConfirmation}><Copy />Copiar código</Button>
-                    <Button type="button" variant="outline" onClick={downloadCalendarEvent}><CalendarPlus />Agregar al calendario</Button>
-                    {shopSettings.whatsapp && <a className="confirmation-link" href={`https://wa.me/${shopSettings.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(`Hola, reservé ${selected?.name || "una cita"} para el ${readableDate(date)} a las ${time}. Mi código es ${confirmation}.`)}`} target="_blank" rel="noreferrer"><MessageCircle />Escribir por WhatsApp</a>}
-                  </div>
+                  <Button type="button" variant="outline" onClick={copyConfirmation}><Copy />Copiar código</Button>
                   <Button
                     onClick={() => {
                       setConfirmation(null);

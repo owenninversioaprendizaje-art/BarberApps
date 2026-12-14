@@ -145,13 +145,12 @@ export function BarberPanel({ profile, rpc }: { profile: StaffProfile; rpc: Staf
     savingRef.current = true; setSaving(true); setOperationError("");
     try {
       if (operation.kind === "reschedule") {
-        await rpc("reschedule_my_booking", { p_booking_id: operation.booking.id, p_date: newDate, p_time: newTime });
+        await rpc("propose_my_booking_time", { p_booking_id: operation.booking.id, p_date: newDate, p_time: newTime });
       } else {
         await rpc("set_my_booking_status", { p_booking_id: operation.booking.id, p_status: operation.kind,
           p_reason: reason.trim() || null, p_payment_method: operation.kind === "atendido" ? receivedPayment : null });
       }
       if (!alive.current) return;
-      if (operation.kind === "reschedule") setDay(newDate);
       setOperation(null); setAgendaReload(v => v + 1);
       toast.success("Cita actualizada");
     } catch (err) { if (alive.current) setOperationError(messageOf(err)); }
@@ -249,10 +248,10 @@ export function BarberPanel({ profile, rpc }: { profile: StaffProfile; rpc: Staf
               {booking.cancellation_reason && <p>Motivo: {booking.cancellation_reason}</p>}
               {["reservado","confirmado"].includes(booking.status) ? <div className="staff-actions">
                 {booking.status === "reservado" && <Button variant="outline" onClick={() => startOperation(booking,"confirmado")}>Confirmar cita</Button>}
-                <Button variant="outline" onClick={() => startOperation(booking,"reschedule")}><Clock3 />Reprogramar</Button>
+                <Button variant="outline" onClick={() => startOperation(booking,"reschedule")}><Clock3 />Proponer horario</Button>
                 <Button onClick={() => startOperation(booking,"atendido")} disabled={booking.booking_date > localToday()}>Marcar atendida</Button>
                 <Button variant="outline" onClick={() => startOperation(booking,"no_llego")} disabled={booking.booking_date > localToday()}>No llegó</Button>
-                <Button variant="outline" onClick={() => startOperation(booking,"cancelado")}>Cancelar cita</Button>
+                <Button variant="outline" onClick={() => startOperation(booking,"cancelado")}>{booking.status === "reservado" ? "Rechazar cita" : "Cancelar cita"}</Button>
               </div> : <p className="staff-help">Para corregir una cita finalizada, contacta al administrador.</p>}
             </CardContent></Card>
           ))}
@@ -324,7 +323,7 @@ export function BarberPanel({ profile, rpc }: { profile: StaffProfile; rpc: Staf
     </Tabs>
     <Dialog open={Boolean(operation)} onOpenChange={open => { if (!open && !saving) setOperation(null); }}>
       <DialogContent className="booking-dialog"><DialogHeader>
-        <DialogTitle>{operation?.kind === "reschedule" ? "Reprogramar mi cita" : `Cambiar cita a ${bookingStates[operation?.kind || ""] || ""}`}</DialogTitle>
+        <DialogTitle>{operation?.kind === "reschedule" ? "Proponer otro horario" : `Cambiar cita a ${bookingStates[operation?.kind || ""] || ""}`}</DialogTitle>
         <DialogDescription>{operation?.booking.client_name} · {operation?.booking.service_name} · {operation?.booking.booking_date} a las {operation?.booking.start_time.slice(0,5)}</DialogDescription>
       </DialogHeader><form className="service-form staff-stack" onSubmit={applyOperation}>
         {operationError && <p className="staff-error" role="alert">{operationError}</p>}
