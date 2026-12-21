@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { KEY, SUPABASE_URL } from "@/lib/negocios/config";
+import { Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
 import { messageOf, type StaffRpc, type StaffRead } from "./shared";
 
@@ -20,7 +21,9 @@ export function AdminStaffSettings({ rpc, read, barbers, owner, token }: {
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [saving, setSaving] = useState(false);
+  const passwordVisible = showPassword && !saving;
   const [barberId, setBarberId] = useState("");
   const [percent, setPercent] = useState("");
   const [userId, setUserId] = useState("");
@@ -55,6 +58,7 @@ export function AdminStaffSettings({ rpc, read, barbers, owner, token }: {
   async function createAccount(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (busy.current || !token) return;
+    setShowPassword(false);
     const form = e.currentTarget;
     const fields = new FormData(form);
     busy.current = true; setSaving(true); setError("");
@@ -128,8 +132,16 @@ export function AdminStaffSettings({ rpc, read, barbers, owner, token }: {
           <div><Label htmlFor="new-account-email">Correo de acceso</Label>
             <Input id="new-account-email" name="email" type="email" autoComplete="off" required maxLength={254} disabled={saving} /></div>
           <div><Label htmlFor="new-account-password">Contraseña inicial</Label>
-            <Input id="new-account-password" name="password" type="password" autoComplete="new-password"
-              required minLength={8} maxLength={72} disabled={saving} /></div>
+            <div className="password-field">
+              <Input id="new-account-password" name="password" type={passwordVisible ? "text" : "password"} autoComplete="new-password"
+                spellCheck={false} autoCapitalize="none" required minLength={8} maxLength={72} disabled={saving} />
+              <Button type="button" variant="ghost" size="icon" className="password-toggle"
+                aria-label={passwordVisible ? "Ocultar contraseña" : "Mostrar contraseña"}
+                aria-pressed={passwordVisible} aria-controls="new-account-password" disabled={saving}
+                onClick={() => setShowPassword(value => !value)}>
+                {passwordVisible ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+              </Button>
+            </div></div>
           <Button disabled={saving || loading}>{saving ? "Guardando…" : "Crear cuenta"}</Button>
         </form>}
         {owner && <form className="staff-stack staff-account-form" onSubmit={assign}>
