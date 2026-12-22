@@ -4,7 +4,7 @@ import {Button} from "@/components/ui/button";
 
 type EventRow = {id?:number; title:string; created_at:string};
 type Tracking = {service:string;barber:string;date:string;time:string;status:string;reason:string|null;price:number;proposed_date:string|null;proposed_time:string|null;events:EventRow[]};
-type Call = (name:string,body?:object)=>Promise<any>;
+type Call = (name:string,body?:Record<string, unknown>)=>Promise<any>;
 const labels:Record<string,string> = {reservado:"Pendiente de aceptación",confirmado:"Confirmada",cancelado:"Cancelada o rechazada",atendido:"Atendida",no_llego:"No asistió"};
 
 export function BookingUpdates({rpc,code}:{rpc:Call;code?:string}){
