@@ -12,6 +12,7 @@ Actualización del 22 de diciembre de 2026, Honduras. Piloto original para una b
 - Conciliado el código operativo de la aplicación original. Las rutas de las demos SaaS no se incorporan a `main`. La rama `planes-barberias` conserva esa línea de trabajo.
 - La prueba opcional `tests/supabase-readonly.py` ya lee la configuración en su ubicación actual.
 - La versión visible proviene de `package.json`; esta entrega se identifica como `2.0.1-pilot.1`.
+- Publicada en Sites 42, commit de fuente `80227370f77c5106ce05d56add695ad82fa597d9`. GitHub aprobó el bloque 1 en `56825aa751ee8630ed30f5f56889d08e5a5ee99a`, ejecución `51169241623`.
 
 ### Loop 1B — Dependencias
 
@@ -46,6 +47,22 @@ python3 tests/supabase-readonly.py
 Las pruebas HTTP de `tests/rendered-html.test.mjs` ejecutan el Worker compilado en el runtime local de Cloudflare mediante `createTestHarness`; no importan un Worker con APIs de Cloudflare dentro del cargador Node. La prueba conserva las comprobaciones de idioma, manifiesto, versión y ausencia de paneles privados en la vista pública.
 
 No se modifican registros comerciales en este bloque. Las comprobaciones en vivo se limitan a lecturas y rechazos de permisos anónimos.
+
+## Avance del bloque 2 — Sesiones
+
+Se incorpora el cliente oficial `@supabase/supabase-js` 2.121.0 para persistencia y renovación de tokens. `lib/staff-auth.ts` conserva una instancia por portal, con claves separadas para administrador y barbero. El cliente público continúa sin autenticación obligatoria.
+
+`lib/staff-session.ts` fija una duración máxima recordada de siete días desde cada ingreso explícito; renovar el access token no reinicia ese plazo. El vencimiento, cierre de sesión y cambio de usuario limpian las listas privadas. El cierre se propaga entre pestañas mediante el SDK y los eventos de almacenamiento. Las restauraciones verifican el perfil contra el servidor antes de abrir el panel. Mientras el panel está visible, el perfil se comprueba cada minuto y al recuperar foco, visibilidad o conexión. Las operaciones continúan sujetas a los permisos del servidor.
+
+El plazo de siete días se aplica en esta aplicación. No se ha cambiado la configuración global de tiempos de Supabase Auth ni se afirma una caducidad de servidor para un refresh token extraído fuera de la aplicación. Los access tokens mantienen su duración breve de Supabase. Revocar solo un refresh token no invalida instantáneamente un JWT ya emitido; desactivar el perfil del personal impide las operaciones protegidas por ese perfil. Sigue pendiente comprobar las reglas de sesión del servidor durante el cierre de seguridad del piloto.
+
+Una conexión fallida no borra la sesión guardada. El SDK renueva al retornar del segundo plano; una revocación de acceso o falta de perfil válido bloquea el panel. No se guardan contraseñas. Las sesiones antiguas solo contenían un access token y necesitan un nuevo inicio de sesión una vez después de esta actualización.
+
+La entrega de sesiones se identifica como `2.0.1-pilot.2`. Se agregan ocho pruebas de duración, separación de usuarios y portales, almacenamiento, renovación del SDK, revocación de refresh con access token vencido y cierre del dispositivo. Usan transporte simulado y no crean usuarios en producción.
+
+Verificación local de sesiones: 47 pruebas aprobadas, compilación Vinext/Workers aprobada, compilación Next con TypeScript aprobada y controles de auditoría aprobados. Sigue pendiente la prueba autenticada de recarga, segundo plano y cierre entre pestañas en un dispositivo real.
+
+El usuario identificó la cuenta del barbero para el piloto por canal privado. Una consulta de solo lectura confirmó que aún no existe en Auth y hay cero cuentas de barbero activas. Su creación debe ejecutarse desde una sesión del propietario mediante el flujo ya implementado. No se incluyen correos ni contraseñas del personal en este repositorio público. El cambio/recuperación de contraseña y la aceptación en dispositivos reales siguen pendientes; el bloque 2 no está cerrado.
 
 ## Siguientes bloques
 

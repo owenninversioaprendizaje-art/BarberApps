@@ -1,5 +1,7 @@
 "use client";
-import { version as appVersion } from "@/package.json";
+import appMetadata from "@/package.json";
+import { staffAuth } from "@/lib/staff-auth";
+import { beginStaffLifetime, readStaffLifetime, clearStaffLifetime, staffAuthKey, staffLifetimeKey } from "@/lib/staff-session";
 import { adminSaleKey, readAdminSale, commitAdminSale, withAdminSaleLock, type PendingAdminSale } from "@/lib/admin-sale-retry";
 import { validMoney, validQuantity, validDuration, readAllPages, reportProductTotal } from "@/lib/business-validation";
 import { ChangeEvent, FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -414,6 +416,7 @@ function HomeSession({ resetSession }: { resetSession: () => void }) {
   const [sessionExpiry, setSessionExpiry] = useState<number | null>(null);
   const [loginError, setLoginError] = useState("");
   const loginBusy = useRef(false);
+  const currentStaffUser = useRef<string | null>(null);
   const mounted = useRef(true);
   const loginAbort = useRef<AbortController | null>(null);
   const isAdmin = Boolean(staffProfile && ["owner", "admin"].includes(staffProfile.role));
@@ -546,10 +549,19 @@ function HomeSession({ resetSession }: { resetSession: () => void }) {
   }, [session, isAdmin]);
   const logout = useCallback(() => {
     loginAbort.current?.abort();
-    localStorage.removeItem(sessionKey);
-    if (session) void api("/auth/v1/logout", { method: "POST" }, session).catch(() => {});
+    if (module !== "booking") {
+      const key = staffAuthKey(module);
+      const previous = localStorage.getItem(key);
+      clearStaffLifetime(localStorage, module);
+      // Revoke this device's refresh session. Other devices keep their sessions.
+      void staffAuth(module).signOut({ scope: "local" }).catch(() => {}).finally(() => {
+        // An offline logout must also forget the stored session, without
+        // deleting a later sign-in that may have replaced it.
+        if (localStorage.getItem(key) === previous) localStorage.removeItem(key);
+      });
+    }
     resetSession(); // Remount clears every private list, modal and pending session state.
-  }, [session, resetSession, sessionKey]);
+  }, [module, resetSession]);
   useEffect(() => {
     mounted.current = true;
     return () => { mounted.current = false; loginAbort.current?.abort(); };
@@ -775,14 +787,13 @@ function HomeSession({ resetSession }: { resetSession: () => void }) {
     setLoginLoading(true);
     setLoginError("");
     try {
-      const auth = await api("/auth/v1/token?grant_type=password", {
-        method: "POST",
-        body: JSON.stringify({
-          email: f.get("email"),
-          password: f.get("password"),
-        }),
-        signal: controller.signal,
+      if (module === "booking") return;
+      const { data, error } = await staffAuth(module).signInWithPassword({
+        email: String(f.get("email") || "").trim(),
+        password: String(f.get("password") || ""),
       });
+      if (error) throw error;
+      const auth = data.session;
       if (!auth?.access_token)
         throw new ApiError(
           "Supabase no devolvió una sesión válida. Inténtalo nuevamente.",
@@ -792,21 +803,21 @@ function HomeSession({ resetSession }: { resetSession: () => void }) {
         method: "POST", signal: controller.signal,
       }, token);
       const profile = profiles?.[0];
-      if (!profile || !["owner", "admin", "barber"].includes(profile.role) ||
+      if (!profile || profile.user_id !== auth.user.id || !["owner", "admin", "barber"].includes(profile.role) ||
           (profile.role === "barber" && !profile.barber_id)) {
-        void api("/auth/v1/logout", { method: "POST" }, token).catch(() => {});
+        await staffAuth(module).signOut({ scope: "local" });
         throw new ApiError("Tu cuenta no tiene un acceso activo asignado. Consulta al propietario.");
       }
       if (!canEnterPortal(module, profile.role)) {
-        void api("/auth/v1/logout", { method: "POST" }, token).catch(() => {});
+        await staffAuth(module).signOut({ scope: "local" });
         throw new ApiError("Tu cuenta no tiene permiso para entrar a este módulo.");
       }
       if (!mounted.current || controller.signal.aborted) return;
+      const expiry = beginStaffLifetime(localStorage, module, auth.user.id);
+      currentStaffUser.current = auth.user.id;
       form.reset();
       setStaffProfile(profile);
       setSession(token);
-      const expiry=Date.now()+Math.max(1,Number(auth.expires_in)||3600)*1000;
-      localStorage.setItem(sessionKey,JSON.stringify({token,expiry}));
       setSessionExpiry(expiry);
       toast.success("Sesión iniciada");
       if (profile.role === "barber") return;
@@ -829,45 +840,116 @@ function HomeSession({ resetSession }: { resetSession: () => void }) {
       if (mounted.current) setLoginLoading(false);
     }
   }
-  useEffect(()=>{
-    if(module==="booking")return;
-    const controller=new AbortController();
-    async function restore(){
-      try{
-        const saved=JSON.parse(localStorage.getItem(sessionKey)||"null");
-        if(!saved)return;
-        if(saved.expiry<=Date.now()){localStorage.removeItem(sessionKey);return;}
-        const profiles:StaffProfile[]=await api("/rest/v1/rpc/get_my_staff_profile",{
-          method:"POST",signal:controller.signal,
-        },saved.token);
-        const profile=profiles?.[0];
-        if(controller.signal.aborted||loginBusy.current)return;
-        if(!profile||!canEnterPortal(module,profile.role)||(profile.role==="barber"&&!profile.barber_id)){
-          localStorage.removeItem(sessionKey);return;
+  useEffect(() => {
+    if (module === "booking") return;
+    const portal = module;
+    const auth = staffAuth(portal);
+    const controller = new AbortController();
+    let revision = 0;
+    const active = () => !controller.signal.aborted;
+    async function restore() {
+      if (!active() || loginBusy.current) return;
+      if (!navigator.onLine) {
+        setLoginError("Sin conexión. Tu sesión guardada se comprobará cuando vuelva internet.");
+        return;
+      }
+      const attempt = ++revision;
+      try {
+        const { data, error } = await auth.getSession();
+        if (error) throw error;
+        const saved = data.session;
+        if (!active() || attempt !== revision || loginBusy.current) return;
+        if (!saved) {
+          if (currentStaffUser.current) {
+            clearStaffLifetime(localStorage, portal);
+            resetSession();
+          }
+          return;
         }
+        const expiry = readStaffLifetime(localStorage, portal, saved.user.id);
+        if (!expiry) {
+          clearStaffLifetime(localStorage, portal);
+          await auth.signOut({ scope: "local" });
+          if (active()) {
+            if (currentStaffUser.current) resetSession();
+            else setLoginError("Inicia sesión nuevamente para habilitar el acceso de hasta 7 días.");
+          }
+          return;
+        }
+        const profiles: StaffProfile[] = await api("/rest/v1/rpc/get_my_staff_profile", {
+          method: "POST", signal: controller.signal,
+        }, saved.access_token);
+        if (!active() || attempt !== revision || loginBusy.current) return;
+        const profile = profiles?.[0];
+        if (!profile || profile.user_id !== saved.user.id || !canEnterPortal(portal, profile.role) ||
+            (profile.role === "barber" && !profile.barber_id)) {
+          toast.info("Tu acceso cambió o fue desactivado. Consulta al propietario.");
+          logout();
+          return;
+        }
+        const previousUser = currentStaffUser.current;
+        if (previousUser && previousUser !== saved.user.id) {
+          resetSession(); // Never keep another staff member's private lists.
+          return;
+        }
+        currentStaffUser.current = saved.user.id;
         setStaffProfile(profile);
-        setSession(saved.token);
-        setSessionExpiry(saved.expiry);
-        if(profile.role!=="barber"){
-          void loadBookings(saved.token);
-          void loadAdminServices(saved.token);
-          void loadTeam(saved.token);
-          void loadBusinessSettings(saved.token);
-          void loadClientStats(saved.token);
-          void loadCommerce(saved.token);
-          void loadClosures(saved.token);
-          void loadReports(saved.token,currentMonthStart(),today());
+        setSession(saved.access_token);
+        setSessionExpiry(expiry);
+        setLoginError("");
+        if (!previousUser && profile.role !== "barber") {
+          void loadBookings(saved.access_token);
+          void loadAdminServices(saved.access_token);
+          void loadTeam(saved.access_token);
+          void loadBusinessSettings(saved.access_token);
+          void loadClientStats(saved.access_token);
+          void loadCommerce(saved.access_token);
+          void loadClosures(saved.access_token);
+          void loadReports(saved.access_token, currentMonthStart(), today());
         }
-      }catch(e){
-        if(!controller.signal.aborted&&!loginBusy.current){
-          if(e instanceof ApiError && e.status===401)localStorage.removeItem(sessionKey);
-          setLoginError("No se pudo restaurar la sesión. Puedes volver a iniciar sesión.");
+      } catch (error) {
+        if (!active() || attempt !== revision || loginBusy.current) return;
+        if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
+          logout();
+          return;
         }
+        // A network failure must not destroy a valid remembered session.
+        setLoginError("No se pudo comprobar la sesión. Se reintentará al volver la conexión.");
       }
     }
+    const refresh = () => { void restore(); };
+    const subscription = auth.onAuthStateChange(event => {
+      if (!active() || loginBusy.current) return;
+      // Supabase holds its auth lock during this callback. Schedule work after
+      // it returns so getSession/refresh cannot deadlock with the event handler.
+      queueMicrotask(() => {
+        if (!active() || loginBusy.current) return;
+        if (event === "SIGNED_OUT") {
+          clearStaffLifetime(localStorage, portal);
+          if (currentStaffUser.current) resetSession();
+        } else refresh();
+      });
+    });
+    const changed = (event: StorageEvent) => {
+      if (event.key === staffLifetimeKey(portal) || event.key === staffAuthKey(portal) || event.key === null) refresh();
+    };
+    const visible = () => { if (document.visibilityState === "visible") refresh(); };
     void restore();
-    return ()=>controller.abort();
-  },[module,sessionKey]);
+    const timer = window.setInterval(() => { if (document.visibilityState === "visible") refresh(); }, 60000);
+    window.addEventListener("focus", refresh);
+    window.addEventListener("online", refresh);
+    window.addEventListener("storage", changed);
+    document.addEventListener("visibilitychange", visible);
+    return () => {
+      controller.abort();
+      subscription.data.subscription.unsubscribe();
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refresh);
+      window.removeEventListener("online", refresh);
+      window.removeEventListener("storage", changed);
+      document.removeEventListener("visibilitychange", visible);
+    };
+  }, [module, sessionKey, logout, resetSession]);
   async function loadBookings(token = session || "") {
     setAdminLoading(true);
     try {
@@ -5055,7 +5137,7 @@ function HomeSession({ resetSession }: { resetSession: () => void }) {
       </nav>}
       <footer>
         <span>
-          {shopSettings.shop_name} · Reservas seguras · Honduras · Versión {appVersion}
+          {shopSettings.shop_name} · Reservas seguras · Honduras · Versión {appMetadata.version}
         </span>
         <strong>Ingeniero Owenn Chavarria</strong>
       </footer>

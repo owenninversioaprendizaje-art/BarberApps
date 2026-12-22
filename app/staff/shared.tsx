@@ -66,7 +66,7 @@ export function StaffLogin({ kind, onSubmit, loading, error }: {
       </div>
       {error && <p className="staff-error" role="alert">{error}</p>}
       <Button disabled={loading}>{loading ? "Verificando acceso…" : "Entrar"}</Button>
-      <p className="staff-help">El acceso se asigna según el rol de tu cuenta.</p>
+      <p className="staff-help">La sesión se recuerda hasta 7 días en este dispositivo. Puedes cerrarla desde tu perfil.</p>
     </form></CardContent>
   </Card>;
 }
