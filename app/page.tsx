@@ -2207,7 +2207,7 @@ function HomeSession({ resetSession }: { resetSession: () => void }) {
         )}
         {session && staffProfile && <BookingUpdates rpc={staffRpc} />}
         {module === "booking" && <section aria-label="Cliente · Reservar">
-            {trackingCode && <BookingUpdates code={trackingCode} rpc={publicRpc} />}
+            {trackingCode && <BookingUpdates code={trackingCode} rpc={publicRpc} showPush={!confirmation} />}
             {confirmation ? (
               <Card className="success-card">
                 <CardContent className="success-content">

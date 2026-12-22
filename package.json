@@ -1,6 +1,6 @@
 {
   "name": "la-barberia",
-  "version": "2.0.1-pilot.2",
+  "version": "2.0.1-pilot.3",
   "private": true,
   "engines": {
     "node": ">=22.13.0"

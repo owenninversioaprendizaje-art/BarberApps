@@ -1,13 +1,14 @@
 "use client";
 import {useEffect,useState} from "react";
 import {Button} from "@/components/ui/button";
+import {PushButton} from "./push-button";
 
 type EventRow = {id?:number; title:string; created_at:string};
 type Tracking = {service:string;barber:string;date:string;time:string;status:string;reason:string|null;price:number;proposed_date:string|null;proposed_time:string|null;events:EventRow[]};
 type Call = (name:string,body?:Record<string, unknown>)=>Promise<any>;
 const labels:Record<string,string> = {reservado:"Pendiente de aceptación",confirmado:"Confirmada",cancelado:"Cancelada o rechazada",atendido:"Atendida",no_llego:"No asistió"};
 
-export function BookingUpdates({rpc,code}:{rpc:Call;code?:string}){
+export function BookingUpdates({rpc,code,showPush=true}:{rpc:Call;code?:string;showPush?:boolean}){
  const [tracking,setTracking]=useState<Tracking|null>(null);
  const [events,setEvents]=useState<EventRow[]>([]);
  const [error,setError]=useState("");
@@ -53,6 +54,7 @@ export function BookingUpdates({rpc,code}:{rpc:Call;code?:string}){
     <Button disabled={saving} onClick={()=>answer(true)}>Aceptar horario</Button>{" "}
     <Button disabled={saving} variant="outline" onClick={()=>answer(false)}>Rechazar horario</Button>
    </div>}
+   {code&&showPush&&<PushButton bookingToken={code}/>}
   </>}
   <ul>{(code?tracking?.events||[]:events).map((event,index)=><li key={event.id??index}>
    {event.title} · <time dateTime={event.created_at}>{new Date(event.created_at).toLocaleString("es-HN",{timeZone:"America/Tegucigalpa"})}</time>

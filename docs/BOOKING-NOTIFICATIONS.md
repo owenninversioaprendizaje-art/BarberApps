@@ -40,3 +40,9 @@ Al revisar el flujo había un dispositivo de cliente inscrito, cero dispositivos
 5. Inscribir el celular desde la ficha y probar confirmación, rechazo o propuesta. Verificar actualizaciones de la ficha y avisos con la PWA cerrada.
 
 La recepción en dispositivos reales continúa pendiente hasta completar esos pasos. La actualización automática de las tablas de agenda, los enlaces exactos desde el push y las actualizaciones seguras de la PWA conservan su trabajo pendiente en la ruta del piloto.
+
+## Respuestas vacías al inscribir dispositivos
+
+La entrega `2.0.1-pilot.3` corrige el error "Unexpected end of JSON input" al activar o desactivar avisos. Los RPC que retornan `void` pueden responder correctamente sin cuerpo; el cliente ahora acepta esa respuesta y solo interpreta JSON cuando existe contenido. Se validan por separado el booleano de estado y la clave pública. Los errores HTTP siguen bloqueando la operación y los JSON incompletos muestran un mensaje comprensible.
+
+La ficha recuperada tras recargar también permite consultar y cambiar la inscripción push, sin repetir la reserva. La confirmación inicial conserva su botón y no se muestra un segundo control al mismo tiempo. Cuatro pruebas cubren respuestas vacías 200/201/204, booleanos y clave pública, rechazos HTTP sin JSON y cuerpos truncados.
