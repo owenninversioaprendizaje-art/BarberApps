@@ -1,4 +1,5 @@
 import webpush from "npm:web-push@3.6.7";
+import { bookingNotification } from "./payload.ts";
 const base=Deno.env.get("SUPABASE_URL")!;
 const key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 async function rpc(name:string,body:object={}){
@@ -18,7 +19,7 @@ Deno.serve(async req=>{
    if(u.protocol!=="https:"||u.port||u.username||!["fcm.googleapis.com","updates.push.services.mozilla.com","web.push.apple.com"].includes(u.hostname)){
     await rpc("push_worker_ack",{p_event:job.event,p_device:job.device,p_expired:true});return;
    }
-   await webpush.sendNotification(job.subscription,JSON.stringify({title:job.title,body:"Abre La BARberia para consultar la cita.",url:job.url,tag:"booking-"+job.event}),{TTL:3600,timeout:15000});
+   await webpush.sendNotification(job.subscription,JSON.stringify(bookingNotification(job)),{TTL:3600,timeout:15000});
    await rpc("push_worker_ack",{p_event:job.event,p_device:job.device});
   }catch(e){if([404,410].includes(e.statusCode))await rpc("push_worker_ack",{p_event:job.event,p_device:job.device,p_expired:true});}
  }));
