@@ -7,6 +7,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { createServer } from "vite";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
+const { version } = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
 const vite = await createServer({ appType: "custom", configFile: false, root,
   resolve: { alias: { "@": root } }, server: { middlewareMode: true, hmr: false } });
 after(() => vite.close());
@@ -19,7 +20,7 @@ test("public route only mounts booking", async () => {
   assert.match(html, /Barbero/);
   assert.doesNotMatch(html, /Acceso del barbero|Panel privado|Verificando acceso/);
   assert.match(html, /Ingeniero Owenn Chavarria/);
-  assert.match(html, /2\.0\.0/);
+  assert.ok(html.includes(version));
   for (const step of [1,2,3,4]) assert.match(html, new RegExp(`aria-label="Paso ${step}"`));
   assert.doesNotMatch(html, /Accesos y comisiones|Ventas recientes|Resumen mensual/);
 });

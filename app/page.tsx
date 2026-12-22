@@ -1,4 +1,5 @@
 "use client";
+import { version as appVersion } from "@/package.json";
 import { adminSaleKey, readAdminSale, commitAdminSale, withAdminSaleLock, type PendingAdminSale } from "@/lib/admin-sale-retry";
 import { validMoney, validQuantity, validDuration, readAllPages, reportProductTotal } from "@/lib/business-validation";
 import { ChangeEvent, FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -5054,7 +5055,7 @@ function HomeSession({ resetSession }: { resetSession: () => void }) {
       </nav>}
       <footer>
         <span>
-          {shopSettings.shop_name} · Reservas seguras · Honduras · Versión 2.0.0
+          {shopSettings.shop_name} · Reservas seguras · Honduras · Versión {appVersion}
         </span>
         <strong>Ingeniero Owenn Chavarria</strong>
       </footer>

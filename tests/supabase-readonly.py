@@ -9,7 +9,7 @@ import urllib.request
 import urllib.error
 from pathlib import Path
 
-source = (Path(__file__).resolve().parents[1] / 'app/page.tsx').read_text()
+source = (Path(__file__).resolve().parents[1] / 'lib/negocios/config.ts').read_text()
 origin = re.search(r'const SUPABASE_URL = "([^"]+)"', source)[1]
 key = re.search(r'const KEY =\s*"([^"]+)"', source)[1]
 

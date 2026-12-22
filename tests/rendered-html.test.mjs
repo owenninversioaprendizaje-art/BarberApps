@@ -1,26 +1,20 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import test, { before, after } from "node:test";
+import { readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import { createTestHarness } from "wrangler";
+
+const { version } = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
+const server = createTestHarness({
+  root: fileURLToPath(new URL("..", import.meta.url)),
+  workers: [{ configPath: "dist/server/wrangler.json" }],
+});
+before(() => server.listen());
+after(() => server.close());
 
 // The application no longer uses the starter's development-preview metadata.
 for (const route of ["/", "/app"]) test(`renders the current public application at ${route}`, async () => {
-  const workerUrl = new URL("../dist/server/index.js", import.meta.url);
-  workerUrl.searchParams.set("test", `${process.pid}-${Date.now()}`);
-  const { default: worker } = await import(workerUrl.href);
-
-  const response = await worker.fetch(
-    new Request(`http://localhost${route}`, {
-      headers: { accept: "text/html" },
-    }),
-    {
-      ASSETS: {
-        fetch: async () => new Response("Not found", { status: 404 }),
-      },
-    },
-    {
-      waitUntil() {},
-      passThroughOnException() {},
-    },
-  );
+  const response = await server.fetch(route, { headers: { accept: "text/html" } });
 
   assert.equal(response.status, 200);
   assert.match(
@@ -33,7 +27,7 @@ for (const route of ["/", "/app"]) test(`renders the current public application 
   assert.match(html, /Barbero/);
   assert.doesNotMatch(html, /Acceso del barbero|Panel privado|Verificando acceso/);
   assert.match(html, /Ingeniero Owenn Chavarria/);
-  assert.match(html, /2\.0\.0/);
+  assert.ok(html.includes(version));
   assert.match(html, /manifest\.webmanifest/);
   assert.doesNotMatch(html, /Accesos y comisiones|Ventas recientes/);
 });

@@ -16,5 +16,7 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm run install:ci
+      - run: npm run audit:security
+      - run: npm run audit:production
       - run: npm test
       - run: npm run build:hostinger
