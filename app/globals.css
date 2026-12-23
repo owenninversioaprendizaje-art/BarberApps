@@ -705,9 +705,9 @@ footer strong {
 .barber-appointment-next { border-color: #b18c39; box-shadow: 0 0 0 2px #c9a84c30, 0 14px 35px #0002; }
 .appointment-badges { display: flex; align-items: center; gap: 6px; }
 .next-badge { padding: 5px 8px; border-radius: 999px; background: #ead58f; color: #513c0c; font-size: .67rem; font-weight: 900; text-transform: uppercase; }
-.staff-contact-actions { display: flex; gap: 8px; }
+.staff-contact-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .staff-contact-actions a { display: inline-flex; align-items: center; gap: 6px; padding: 7px 10px; border: 1px solid #d4c9b5; border-radius: 8px; color: #3a3326; font-size: .8rem; font-weight: 700; text-decoration: none; }
-.staff-contact-actions a:last-child { background: #177a4a; border-color: #177a4a; color: #fff; }
+.staff-contact-actions a:last-child { background: transparent; border-color: #8d805b; color: inherit; }
 .staff-contact-actions svg { width: 15px; }
 .metric-card {
   background: linear-gradient(145deg, #fff, #f4efe5);

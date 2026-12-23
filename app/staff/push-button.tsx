@@ -54,6 +54,7 @@ export function PushButton({token,bookingToken}:{token?:string;bookingToken?:str
   <button type="button" disabled={busy || enabled===null} onClick={()=>enable(enabled===true)}>
    {busy?"Guardando…":enabled===null?"Estado de notificaciones":enabled?"Desactivar notificaciones":"Activar notificaciones"}
   </button>
+  {bookingToken&&<p className="staff-help">Recibe en la app los cambios y el recordatorio previo a tu cita. Activa los avisos para recibirlos también con la PWA cerrada.</p>}
   {message&&<p role="status">{message}</p>}
  </div>;
 }

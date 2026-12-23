@@ -1,11 +1,12 @@
 import webpush from "npm:web-push@3.6.7";
-import { bookingNotification } from "./payload.ts";
+import { bookingNotification, notificationTtl } from "./payload.ts";
 const base=Deno.env.get("SUPABASE_URL")!;
 const key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 async function rpc(name:string,body:object={}){
  const r=await fetch(base+"/rest/v1/rpc/"+name,{method:"POST",headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json"},body:JSON.stringify(body)});
  if(!r.ok)throw Error("Push database operation failed");
- return r.json();
+ const raw=await r.text();
+ return raw.trim()?JSON.parse(raw):null;
 }
 Deno.serve(async req=>{
  try{
@@ -19,7 +20,10 @@ Deno.serve(async req=>{
    if(u.protocol!=="https:"||u.port||u.username||!["fcm.googleapis.com","updates.push.services.mozilla.com","web.push.apple.com"].includes(u.hostname)){
     await rpc("push_worker_ack",{p_event:job.event,p_device:job.device,p_expired:true});return;
    }
-   await webpush.sendNotification(job.subscription,JSON.stringify(bookingNotification(job)),{TTL:3600,timeout:15000});
+   if(job.preflight===true&&!await rpc("push_worker_can_deliver",{p_event:job.event,p_device:job.device}))return;
+   const ttl=notificationTtl(job);
+   if(ttl<=0)return;
+   await webpush.sendNotification(job.subscription,JSON.stringify(bookingNotification(job)),{TTL:ttl,timeout:15000});
    await rpc("push_worker_ack",{p_event:job.event,p_device:job.device});
   }catch(e){if([404,410].includes(e.statusCode))await rpc("push_worker_ack",{p_event:job.event,p_device:job.device,p_expired:true});}
  }));

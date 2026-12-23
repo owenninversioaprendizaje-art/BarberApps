@@ -9,6 +9,7 @@ import { canEnterPortal, usePortal } from "./staff/portal";
 import { BookingUpdates } from "./staff/booking-updates";
 import { AccountMenu } from "./staff/account-menu";
 import { PushButton } from "./staff/push-button";
+import { ReminderButton } from "./staff/reminder-button";
 import { BarberPanel } from "./staff/barber-panel";
 import { AdminStaffSettings } from "./staff/admin-staff-settings";
 import { StaffLogin, validRange, type StaffProfile, type StaffRpc, type StaffRead } from "./staff/shared";
@@ -2375,7 +2376,7 @@ function HomeSession({ resetSession }: { resetSession: () => void }) {
                       />
                     </div>
                     <div>
-                      <Label htmlFor="phone">WhatsApp</Label>
+                      <Label htmlFor="phone">Teléfono de contacto</Label>
                       <Input
                         id="phone" autoComplete="tel"
                         type="tel"
@@ -2561,9 +2562,11 @@ function HomeSession({ resetSession }: { resetSession: () => void }) {
                                     </TableCell>
                                     <TableCell>
                                       <div className="row-actions agenda-actions">
+                                        <ReminderButton bookingId={b.id} rpc={staffRpc}
+                                          disabled={!['reservado','confirmado'].includes(b.status)}/>
                                         <Button
                                           size="sm"
-                                          className="whatsapp-button"
+                                          variant="outline"
                                           disabled={
                                             b.status === "cancelado" ||
                                             b.status === "atendido"
@@ -2573,7 +2576,7 @@ function HomeSession({ resetSession }: { resetSession: () => void }) {
                                           }
                                         >
                                           <MessageCircle />
-                                          {b.reminded ? "Abrir WhatsApp" : "WhatsApp"}
+                                          WhatsApp (alternativa)
                                         </Button>
                                         <Button
                                           size="sm"

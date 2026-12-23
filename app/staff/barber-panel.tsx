@@ -10,6 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "sonner";
+import { ReminderButton } from "./reminder-button";
 import { asMoney, bookingStates, localTime, localToday, messageOf, paymentNames, validRange, type StaffProfile, type StaffRpc } from "./shared";
 
 type Appointment = {
@@ -242,8 +243,9 @@ export function BarberPanel({ profile, rpc }: { profile: StaffProfile; rpc: Staf
             </CardHeader><CardContent className="staff-stack">
               <p>Teléfono: <a href={`tel:${booking.phone.replace(/[^+\d]/g, "")}`}>{booking.phone}</a></p>
               <div className="staff-contact-actions">
+                <ReminderButton bookingId={booking.id} rpc={rpc} disabled={!["reservado","confirmado"].includes(booking.status)}/>
                 <a href={`tel:${booking.phone.replace(/[^+\d]/g, "")}`}>Llamar</a>
-                <a href={`https://wa.me/${booking.phone.replace(/\D/g, "")}?text=${encodeURIComponent(`Hola ${booking.client_name}, te contactamos sobre tu cita de ${booking.service_name} a las ${booking.start_time.slice(0,5)}.`)}`} target="_blank" rel="noreferrer"><MessageCircle />WhatsApp</a>
+                <a href={`https://wa.me/${booking.phone.replace(/\D/g, "")}?text=${encodeURIComponent(`Hola ${booking.client_name}, te contactamos sobre tu cita de ${booking.service_name} a las ${booking.start_time.slice(0,5)}.`)}`} target="_blank" rel="noreferrer"><MessageCircle />WhatsApp (alternativa)</a>
               </div>
               {booking.cancellation_reason && <p>Motivo: {booking.cancellation_reason}</p>}
               {["reservado","confirmado"].includes(booking.status) ? <div className="staff-actions">
